@@ -85,7 +85,7 @@ class CrmSyncService
         };
 
         if ($entity === 'test') {
-            $out = ['First Name' => 'TEST', 'Last Name' => 'TBH One connection test - delete me', 'Email' => 'zoho-test+'.$id.'@tbhone.com.ng', 'Phone' => '+2340000000000'];
+            $out = ['First Name' => 'TEST', 'Last Name' => 'TBH One connection test - delete me', 'Email' => 'zoho-test+'.$id.'@tbhone.com', 'Phone' => '+2340000000000'];
             $put($out, 'state', 'FCT');
             $put($out, 'lga', 'Abuja Municipal');
             $put($out, 'language', $v['language']['en']);

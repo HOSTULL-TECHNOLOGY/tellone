@@ -12,8 +12,8 @@ After any change to `.env` the new value is used on the next request; nothing ne
 | `APP_ENV` | Must be production on the live server | Fixed | `production` |
 | `APP_DEBUG` | Must be `false` live: `true` shows error details (and secrets) to visitors | Fixed | `false` |
 | `APP_KEY` | Secret key that signs email links and encrypts data. Generate once, never change it later (changing it breaks open reset/verification links) | Generate it yourself, see below | `base64:3q2+7w...44 characters...=` |
-| `APP_URL` | Public address of the API | Fixed | `https://tbhone.com.ng/api` |
-| `FRONTEND_URL` | The website; email links (password reset, "email confirmed") point here | Fixed | `https://tbhone.com.ng` |
+| `APP_URL` | Public address of the API | Fixed | `https://tbhone.com/api` |
+| `FRONTEND_URL` | The website; email links (password reset, "email confirmed") point here | Fixed | `https://tbhone.com` |
 | `APP_TIMEZONE` | Leave UTC. Dates are shown in WAT by the website | Fixed | `UTC` |
 | `LOG_CHANNEL` / `LOG_LEVEL` | One log file per day in `tbh-api/storage/logs/`; only warnings and errors | Fixed | `daily` / `warning` |
 | `PRIVACY_VERSION` | Version of the privacy notice members accept; saved with every consent. Change it when the published notice changes | Your legal adviser | `2026-11-06` |
@@ -60,11 +60,11 @@ Create the mailbox first (deploy guide, step "Email"). Then:
 |---|---|---|
 | `MAIL_MAILER` | Fixed | `smtp` |
 | `MAIL_SCHEME` | `smtps` for port 465 (SSL). For port 587 use `smtp` (STARTTLS) | `smtps` |
-| `MAIL_HOST` | Your mail server. DirectAdmin shows it under E-mail Accounts → the account → "Mail settings"; usually `mail.<domain>` or the server hostname | `mail.tbhone.com.ng` |
+| `MAIL_HOST` | Your mail server. DirectAdmin shows it under E-mail Accounts → the account → "Mail settings"; usually `mail.<domain>` or the server hostname | `mail.tbhone.com` |
 | `MAIL_PORT` | `465` (SSL) or `587` (STARTTLS) | `465` |
-| `MAIL_USERNAME` | The full mailbox address | `noreply@tbhone.com.ng` |
+| `MAIL_USERNAME` | The full mailbox address | `noreply@tbhone.com` |
 | `MAIL_PASSWORD` | The mailbox password you set | |
-| `MAIL_FROM_ADDRESS` | Must be the same mailbox (SPF/DKIM only cover your own domain) | `noreply@tbhone.com.ng` |
+| `MAIL_FROM_ADDRESS` | Must be the same mailbox (SPF/DKIM only cover your own domain) | `noreply@tbhone.com` |
 | `MAIL_FROM_NAME` | Sender name members see | `"TBH One"` |
 
 If emails fail, `storage/logs/laravel-<date>.log` shows the SMTP error; registration still succeeds and the member can press "Resend email".
@@ -89,7 +89,7 @@ AT_ENVIRONMENT=sandbox
 | `AT_SENDER_ID` | Optional. Your **approved** alphanumeric sender ID (max 11 characters). Empty = Africa's Talking's default sender | `TBHOne` |
 | `AT_ENVIRONMENT` | `sandbox` or `production`. Must match the username and key | `sandbox` |
 
-The website shows the "Phone & code" sign-in tab **only when** `SMS_ENABLED=true` **and** all three of username, key and environment are filled in. You can check what the site sees at `https://tbhone.com.ng/api/v1/config` (`"sms_enabled":true|false`). Changing `.env` takes effect on the next request; no rebuild of the website is ever needed.
+The website shows the "Phone & code" sign-in tab **only when** `SMS_ENABLED=true` **and** all three of username, key and environment are filled in. You can check what the site sees at `https://tbhone.com/api/v1/config` (`"sms_enabled":true|false`). Changing `.env` takes effect on the next request; no rebuild of the website is ever needed.
 
 **What the sandbox can and cannot do:** sandbox messages go to Africa's Talking's online **simulator** (dashboard → Launch Simulator), never to real phones. Use it to prove the connection works. Real phones need production.
 
@@ -102,8 +102,8 @@ The website shows the "Phone & code" sign-in tab **only when** `SMS_ENABLED=true
 6. Run the test, then `SMS_ENABLED=true`.
 
 **Test SMS (no SSH):** DirectAdmin → Cron Jobs → add a one-time job 2 minutes ahead, then delete it afterwards:
-`/usr/local/bin/php /home/<user>/tbh-api/artisan sms:test +2348031234567 >> /home/<user>/tbh-api/storage/logs/sms-test.log 2>&1`
-(use your own number; if the log mentions PHP 8.2, use `/usr/local/php82/bin/php`). The log shows `status=…`, then `sent: status=Success code=101 messageId=ATXid_…` or `error: …`. In the Africa's Talking dashboard check **SMS → Outbox** (and the delivery status of that messageId); in the sandbox, open the simulator with the same number.
+`/usr/local/php82/bin/php /home/<user>/tbh-api/artisan sms:test +2348031234567 >> /home/<user>/tbh-api/storage/logs/sms-test.log 2>&1`
+(use your own number). The log shows `status=…`, then `sent: status=Success code=101 messageId=ATXid_…` or `error: …`. In the Africa's Talking dashboard check **SMS → Outbox** (and the delivery status of that messageId); in the sandbox, open the simulator with the same number.
 
 Rules built in: 6-digit codes, valid 10 minutes, stored only as a hash, 5 wrong tries, one code per minute and at most 5 per hour per number, 30 per hour per IP. Codes go only to **Nigerian mobile numbers (+234)**; others get "SMS codes can only be sent to Nigerian mobile numbers (+234). Members abroad: please sign in with your email and password."
 
@@ -141,9 +141,9 @@ New members are saved in our database first; a copy goes to Zoho **after** the m
 
 **Values** that must match Zoho picklists exactly (language names, the three "which action first" values) are in `tbh-api/config/zoho.php`, section `values`: change one line there when Zoho's values change. **Password fields are never sent**, whatever is configured: the code drops `LEADCF16`, `LEADCF18` and any field whose name contains "password".
 
-**Cron (every 5 minutes):** `/usr/local/bin/php /home/<user>/tbh-api/artisan crm:sync >> /home/<user>/tbh-api/storage/logs/crm-sync.log 2>&1` (use `/usr/local/php82/bin/php` if the log mentions PHP 8.2).
+**Cron (every 5 minutes):** `/usr/local/php82/bin/php /home/<user>/tbh-api/artisan crm:sync >> /home/<user>/tbh-api/storage/logs/crm-sync.log 2>&1` (always the PHP 8.2 path: the plain `php` on this server is 7.4).
 
-**Test lead:** one-time cron job 2 minutes ahead, then delete it: `/usr/local/bin/php /home/<user>/tbh-api/artisan crm:test-lead >> /home/<user>/tbh-api/storage/logs/crm-test.log 2>&1`. It creates **TEST / TBH One connection test - delete me** (email `zoho-test+<number>@tbhone.com.ng`); delete it in Zoho Leads and then from the Recycle Bin.
+**Test lead:** one-time cron job 2 minutes ahead, then delete it: `/usr/local/php82/bin/php /home/<user>/tbh-api/artisan crm:test-lead >> /home/<user>/tbh-api/storage/logs/crm-test.log 2>&1`. It creates **TEST / TBH One connection test - delete me** (email `zoho-test+<number>@tbhone.com`); delete it in Zoho Leads and then from the Recycle Bin.
 
 **Never put these keys** into the website, a chat or Git: only in `/home/<user>/tbh-api/.env`.
 

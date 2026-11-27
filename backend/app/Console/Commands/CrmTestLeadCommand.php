@@ -21,7 +21,7 @@ class CrmTestLeadCommand extends Command
         CrmSync::create(['entity' => 'test', 'entity_id' => $id, 'status' => 'pending', 'next_attempt_at' => now()]);
         $svc->process('test', $id);
         $row = CrmSync::where('entity', 'test')->where('entity_id', $id)->first();
-        $this->line(now()->toDateTimeString().' crm:test-lead status='.$row->status.' email=zoho-test+'.$id.'@tbhone.com.ng');
+        $this->line(now()->toDateTimeString().' crm:test-lead status='.$row->status.' email=zoho-test+'.$id.'@tbhone.com');
         $this->line('zoho: '.($row->zoho_response_summary ?? '-'));
         if ($row->last_error) $this->line('error: '.$row->last_error);
         return $row->status === 'sent' ? self::SUCCESS : self::FAILURE;

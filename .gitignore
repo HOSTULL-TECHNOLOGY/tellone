@@ -11,3 +11,6 @@
 # OS and editor files
 .DS_Store
 Thumbs.db
+
+# Deploy packages built locally (scripts output)
+/dist/

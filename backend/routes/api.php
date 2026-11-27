@@ -16,7 +16,7 @@ use App\Http\Controllers\Api\VolunteerController;
 use Illuminate\Support\Facades\Route;
 
 /*
- * The app is served from https://tbhone.com.ng/api/ (public_html/api/index.php), so Laravel sees paths below /api.
+ * The app is served from https://tbhone.com/api/ (public_html/api/index.php), so Laravel sees paths below /api.
  * bootstrap/app.php sets apiPrefix to '' and every route here starts with v1/ => /api/v1/...
  */
 Route::prefix('v1')->group(function () {

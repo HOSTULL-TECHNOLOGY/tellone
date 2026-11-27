@@ -13,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         // Laravel runs from public_html/api, so the "/api" part of the URL is already its base path.
-        // An empty prefix makes https://tbhone.com.ng/api/v1/... map to the routes "v1/..." (not /api/api/v1).
+        // An empty prefix makes https://tbhone.com/api/v1/... map to the routes "v1/..." (not /api/api/v1).
         apiPrefix: '',
     )
     ->withMiddleware(function (Middleware $middleware): void {
