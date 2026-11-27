@@ -13,6 +13,15 @@ class VolunteerTest extends TestCase
             'availability' => $o['availability'][2], 'method' => $o['method'][0], 'state' => 'kaduna', 'lga' => 'kaduna-central', 'adult_confirmed' => true, 'consent' => true];
     }
 
+    public function test_every_option_fits_its_database_column(): void
+    {
+        foreach (['interest' => 40, 'availability' => 20, 'method' => 20] as $field => $max) {
+            foreach (config("volunteers.options.$field") as $option) {
+                $this->assertLessThanOrEqual($max, mb_strlen($option), "\"$option\" is longer than the $field column ($max)");
+            }
+        }
+    }
+
     public function test_the_options_endpoint_lists_what_the_server_accepts(): void
     {
         $this->getJson('/v1/volunteers/options')->assertOk()->assertJsonStructure(['interest', 'availability', 'method']);

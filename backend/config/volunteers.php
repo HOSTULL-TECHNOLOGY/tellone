@@ -6,11 +6,13 @@
  *
  * Volunteer applications are stored in our database only. They are NOT sent to Zoho CRM: the volunteer consent text does
  * not name Zoho (NDPA: nothing goes to a third party unless the consent names it).
+ *
+ * Length limits (database columns): interest 40 characters, availability 20, method 20. A test checks them.
  */
 return [
     'options' => [
         'interest' => [
-            'Voter education and Tell One conversations',
+            'Voter education and Tell One',
             'Events and logistics',
             'Media, photos and video',
             'Social media and content',
@@ -24,7 +26,7 @@ return [
             'A few hours a week',
             'Weekday evenings',
             'Weekends',
-            'Full days when needed',
+            'Full days if needed',
         ],
         'method' => [
             'In person',
