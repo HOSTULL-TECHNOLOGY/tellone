@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\RoleApplicationController;
 use App\Http\Controllers\Api\Staff\FinanceController;
 use App\Http\Controllers\Api\Staff\SafeguardingController;
 use App\Http\Controllers\Api\TwoFactorController;
+use App\Http\Controllers\Api\VolunteerController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -27,6 +28,10 @@ Route::prefix('v1')->group(function () {
     // Public: report a concern (SH-10), projects (published only) and the transparency summary
     Route::get('reports/categories', [ReportController::class, 'categories']);
     Route::post('reports', [ReportController::class, 'store'])->middleware('throttle:report');
+    // Public volunteer form (no account needed; stored here only, not sent to Zoho)
+    Route::get('volunteers/options', [VolunteerController::class, 'options']);
+    Route::post('volunteers', [VolunteerController::class, 'store'])->middleware('throttle:volunteer');
+
     Route::get('projects', [ProjectsController::class, 'index']);
     Route::get('projects/{slug}', [ProjectsController::class, 'show']);
     Route::get('transparency/summary', [ProjectsController::class, 'transparency']);

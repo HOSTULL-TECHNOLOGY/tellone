@@ -47,7 +47,8 @@ class TwoFactorController
         }
         DB::table('two_factor_codes')->where('id', $row->id)->update(['consumed_at' => now()]);
         $request->user()->currentAccessToken()?->delete();
-        $token = $u->createToken('web', ['*', 'elevated'])->plainTextToken;
+        // Staff sessions are short: after this many hours the person signs in again with a new code (a member token lasts 30 days).
+        $token = $u->createToken('web', ['*', 'elevated'], now()->addHours(config('tbh.elevated_session_hours')))->plainTextToken;
         AuditLog::record('user.two_factor_passed', $u->id, 'user', $u->id);
         return response()->json(['token' => $token, 'user' => UserResource::make($u)]);
     }

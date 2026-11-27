@@ -83,8 +83,12 @@ class FinanceController
         $c = DB::table('contributions')->find($id);
         if (! $c) return response()->json(['message' => 'Not found.'], 404);
         if ($c->status !== 'held') throw ValidationException::withMessages(['decision' => 'Only held contributions can be cleared or rejected.']);
-        if ($c->recorded_by_id === $request->user()->id) throw ValidationException::withMessages(['decision' => 'Two-person rule: someone other than the person who recorded it must decide.']);
-        DB::table('contributions')->where('id', $id)->update(['status' => $d['decision'] === 'clear' ? 'cleared' : 'rejected', 'cleared_by_id' => $request->user()->id, 'decision_note' => $d['note'], 'decided_at' => now(), 'updated_at' => now()]);
+        // Integers on both sides: the two-person rule must hold whatever type the database driver returns.
+        if ((int) $c->recorded_by_id === (int) $request->user()->id) throw ValidationException::withMessages(['decision' => 'Two-person rule: someone other than the person who recorded it must decide.']);
+        // Conditional update: if two people decide at the same moment, only the first decision is applied.
+        $n = DB::table('contributions')->where('id', $id)->where('status', 'held')->where('recorded_by_id', '!=', $request->user()->id)
+            ->update(['status' => $d['decision'] === 'clear' ? 'cleared' : 'rejected', 'cleared_by_id' => $request->user()->id, 'decision_note' => $d['note'], 'decided_at' => now(), 'updated_at' => now()]);
+        if ($n !== 1) throw ValidationException::withMessages(['decision' => 'Someone else has just decided this contribution. Reload to see the result.']);
         AuditLog::record('contribution.'.($d['decision'] === 'clear' ? 'cleared' : 'rejected'), $request->user()->id, 'contribution', $id);
         return response()->json(['contribution' => self::present(DB::table('contributions')->find($id))]);
     }

@@ -23,10 +23,14 @@ return [
         'resend_cooldown_seconds' => 60,
     ],
 
+    // A session that passed the second sign-in step (staff roles) lasts this long; member sessions last TOKEN_EXPIRATION_MINUTES.
+    'elevated_session_hours' => (int) env('ELEVATED_SESSION_HOURS', 12),
+
     'limits' => [
         'register_per_ip_per_hour' => (int) env('LIMIT_REGISTER_PER_IP', 20),
         'login_per_ip_per_minute' => (int) env('LIMIT_LOGIN_PER_IP', 20),
-        'login_failures_per_email' => 5, // per 15 minutes, then locked for the rest of the window
+        'login_failures_per_email' => 5, // per email + IP address, per 15 minutes, then locked for the rest of the window
+        'login_failures_per_account_per_hour' => 20, // per email from any IP address (stops spread-out password guessing)
         'email_per_address_per_hour' => 5, // verification and reset emails
         'otp_per_phone_per_hour' => 5,
         'otp_per_ip_per_hour' => 30,

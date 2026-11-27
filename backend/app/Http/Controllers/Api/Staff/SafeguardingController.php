@@ -94,13 +94,29 @@ class SafeguardingController
         return response()->json(['incident' => self::row(DB::table('safeguarding_incidents')->find($i->id), true)]);
     }
 
-    /** SG-4: pause every role above Member and sign the person out. Membership itself stays. */
+    /** Staff roles a state focal point may never suspend: they must ask the National Safeguarding Lead. */
+    private const FOCAL_POINT_CANNOT_SUSPEND = ['national', 'finance', 'safeguarding', 'dpo', 'call-centre', 'shop-ops', 'state-coordinator'];
+
+    /**
+     * SG-4: pause every role above Member and sign the person out. Membership itself stays.
+     * The National Lead may suspend anyone. A state focal point may suspend only members who live in their state(s),
+     * and never staff (escalate those to the National Lead).
+     */
     public function suspend(Request $request): JsonResponse
     {
         $data = $request->validate(['email' => ['required', 'email'], 'reason' => ['required', 'string', 'min:10', 'max:1000'], 'reference' => ['nullable', 'string', 'max:12']]);
         $target = User::where('email', strtolower(trim($data['email'])))->first();
         if (! $target) throw ValidationException::withMessages(['email' => 'No member uses this email address.']);
-        if ($target->id === $request->user()->id) throw ValidationException::withMessages(['email' => 'You cannot suspend yourself.']);
+        if ((int) $target->id === (int) $request->user()->id) throw ValidationException::withMessages(['email' => 'You cannot suspend yourself.']);
+        $states = Roles::stateScope($request->user(), 'safeguarding'); // null = National Lead
+        if ($states !== null) {
+            if (! in_array((int) $target->state_id, array_map('intval', $states), true)) {
+                return response()->json(['code' => 'out_of_scope', 'message' => 'This member does not live in your state. Escalate the case to the National Safeguarding Lead.'], 403);
+            }
+            if (Roles::active($target, self::FOCAL_POINT_CANNOT_SUSPEND)->isNotEmpty()) {
+                return response()->json(['code' => 'out_of_scope', 'message' => 'Only the National Safeguarding Lead can suspend staff. Escalate the case.'], 403);
+            }
+        }
         $n = RoleAssignment::where('user_id', $target->id)->where('role', '!=', 'member')->where('status', 'active')->update(['status' => 'suspended', 'status_reason' => 'Safeguarding: '.$data['reason'], 'updated_at' => now()]);
         Roles::revokeSessions($target);
         AuditLog::record('safeguarding.suspended', $request->user()->id, 'user', $target->id, ['roles' => $n, 'reference' => $data['reference'] ?? null]);
@@ -109,7 +125,10 @@ class SafeguardingController
 
     public function suspensions(Request $request): JsonResponse
     {
-        $rows = RoleAssignment::where('status', 'suspended')->where('status_reason', 'like', 'Safeguarding:%')->orderByDesc('updated_at')->limit(200)->get();
+        $q = RoleAssignment::where('status', 'suspended')->where('status_reason', 'like', 'Safeguarding:%');
+        $states = Roles::stateScope($request->user(), 'safeguarding'); // focal points see only people in their state(s)
+        if ($states !== null) $q->whereIn('user_id', User::whereIn('state_id', $states ?: [0])->select('id'));
+        $rows = $q->orderByDesc('updated_at')->limit(200)->get();
         return response()->json(['suspensions' => $rows->map(fn ($a) => ['user' => ($u = User::find($a->user_id)) ? trim($u->first_name.' '.$u->last_name).' ('.$u->email.')' : '#'.$a->user_id, 'role' => Roles::label($a->role), 'reason' => $a->status_reason, 'since' => $a->updated_at])]);
     }
 

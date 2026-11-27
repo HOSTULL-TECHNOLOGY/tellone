@@ -6,7 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Lga;
 use App\Models\State;
 use App\Models\VolunteerApplication;
-use App\Services\Crm\CrmSyncService;
+use App\Support\Installed;
 use App\Support\Phone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,18 +14,24 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-/** Public volunteer application (no account needed). Stored here first, then forwarded to Zoho CRM. */
+/**
+ * Public volunteer application (no account needed). Stored in our database only; NOT sent to Zoho CRM, because the
+ * volunteer consent does not name Zoho (see config/volunteers.php).
+ */
 class VolunteerController
 {
-    public function store(Request $request, CrmSyncService $crm): JsonResponse
+    public function store(Request $request): JsonResponse
     {
         $done = response()->json(['message' => 'Thank you. Your volunteer application has been received. The TBH One team will contact you.'], 201);
+        if (! Installed::has('volunteer_applications')) {
+            return response()->json(['code' => 'feature_not_ready', 'message' => 'Volunteer applications are not open for a few minutes. Please try again later.'], 503);
+        }
 
         // Honeypot: real people never fill the hidden "website" field. Bots get the same answer and nothing is stored.
         if (filled($request->input('website'))) return $done;
 
         $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
-        $opt = config('zoho.options');
+        $opt = config('volunteers.options');
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:40'],
             'last_name' => ['required', 'string', 'max:80'],
@@ -73,7 +79,6 @@ class VolunteerController
             'consent_at' => now(), 'privacy_version' => config('tbh.privacy_version'), 'ip_address' => $request->ip(),
         ]);
         AuditLog::record('volunteer.applied', $v->user_id, 'volunteer_application', $v->id);
-        $crm->queue('volunteer', $v->id);
 
         return $done;
     }
@@ -81,6 +86,6 @@ class VolunteerController
     /** The option lists, so the website shows exactly what the server accepts. */
     public function options(): JsonResponse
     {
-        return response()->json(config('zoho.options'));
+        return response()->json(config('volunteers.options'));
     }
 }

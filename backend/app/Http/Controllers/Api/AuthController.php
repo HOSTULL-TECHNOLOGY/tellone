@@ -124,10 +124,14 @@ class AuthController
     {
         $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
         $data = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string', 'max:128']]);
+        // Two limits: per email + IP (one person mistyping), and per email from ANY address (guessing spread across many
+        // IP addresses). Both apply whether or not the account exists, so the answer reveals nothing.
         $key = 'login-fail:'.sha1($data['email'].'|'.$request->ip());
-        $limit = config('tbh.limits.login_failures_per_email');
-        if (RateLimiter::tooManyAttempts($key, $limit)) {
-            return response()->json(['message' => 'Too many failed sign-in attempts. Try again in a few minutes, or reset your password.', 'retry_after' => RateLimiter::availableIn($key)], 429);
+        $accountKey = 'login-fail-account:'.sha1($data['email']);
+        foreach ([[$key, config('tbh.limits.login_failures_per_email')], [$accountKey, config('tbh.limits.login_failures_per_account_per_hour')]] as [$k, $max]) {
+            if (RateLimiter::tooManyAttempts($k, $max)) {
+                return response()->json(['message' => 'Too many failed sign-in attempts. Try again later, or reset your password.', 'retry_after' => RateLimiter::availableIn($k)], 429);
+            }
         }
 
         $user = User::where('email', $data['email'])->first();
@@ -135,8 +139,10 @@ class AuthController
         LoginAttempt::create(['email' => $data['email'], 'ip_address' => $request->ip(), 'succeeded' => $ok]);
         if (! $ok) {
             RateLimiter::hit($key, 15 * 60);
+            RateLimiter::hit($accountKey, 60 * 60);
             throw ValidationException::withMessages(['email' => 'Email or password is incorrect.']);
         }
+        // Only this device's counter is cleared; failures from other addresses keep counting for the hour.
         RateLimiter::clear($key);
         if (Hash::needsRehash($user->password)) $user->forceFill(['password' => $data['password']])->save();
         $user->forceFill(['last_login_at' => now()])->save();
@@ -217,6 +223,7 @@ class AuthController
         $status = PasswordBroker::broker()->reset($data, function (User $user, string $password) {
             $user->forceFill(['password' => $password])->save();
             $user->tokens()->delete(); // sign out everywhere
+            RateLimiter::clear('login-fail-account:'.sha1($user->email)); // the inbox owner can sign in again at once
             if (! $user->email_verified_at) $user->forceFill(['email_verified_at' => now()])->save(); // the link proved inbox access
             AuditLog::record('user.password_reset', $user->id, 'user', $user->id);
         });

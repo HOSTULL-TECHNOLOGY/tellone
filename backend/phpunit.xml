@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Local runs use SQLite in memory. CI runs the same tests against MariaDB with explicit_defaults_for_timestamp=OFF
+  (like the server) by setting DB_CONNECTION=mysql and the DB_* variables, which override the values below.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache">
+    <testsuites>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_DEBUG" value="false"/>
+        <env name="APP_KEY" value="base64:dGJoLW9uZS10ZXN0LWtleS1ub3QtYS1zZWNyZXQtMDE="/>
+        <!-- No "/api" here: on the server /api is the folder index.php lives in, so Laravel itself sees paths from /v1. -->
+        <env name="APP_URL" value="http://localhost"/>
+        <env name="FRONTEND_URL" value="http://localhost"/>
+        <env name="DB_CONNECTION" value="sqlite" force="false"/>
+        <env name="DB_DATABASE" value=":memory:" force="false"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="SMS_ENABLED" value="false"/>
+        <env name="ZOHO_ENABLED" value="false"/>
+        <env name="SAFEGUARDING_ALERT_EMAIL" value=""/>
+    </php>
+</phpunit>

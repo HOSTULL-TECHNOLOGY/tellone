@@ -27,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('login', fn (Request $r) => Limit::perMinute($limits['login_per_ip_per_minute'])->by($r->ip())->response($tooMany));
         RateLimiter::for('email', fn (Request $r) => [Limit::perHour(30)->by('ip:'.$r->ip())->response($tooMany)]);
         RateLimiter::for('report', fn (Request $r) => Limit::perHour(10)->by($r->ip())->response($tooMany));
+        RateLimiter::for('volunteer', fn (Request $r) => Limit::perHour(10)->by($r->ip())->response($tooMany));
         RateLimiter::for('otp-verify', fn (Request $r) => Limit::perHour(60)->by($r->ip())->response($tooMany));
         RateLimiter::for('member', fn (Request $r) => Limit::perMinute(120)->by((string) ($r->user()?->id ?? $r->ip()))->response($tooMany));
         RateLimiter::for('api', fn (Request $r) => Limit::perMinute(300)->by($r->ip())->response($tooMany));

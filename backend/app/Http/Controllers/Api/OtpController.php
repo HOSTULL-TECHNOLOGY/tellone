@@ -106,7 +106,7 @@ class OtpController
 
         if ($otp->purpose === 'verify_phone') {
             $actor = $request->user('sanctum');
-            if (! $actor || $actor->id !== $user->id) return response()->json(['message' => 'Sign in first.'], 401);
+            if (! $actor || (int) $actor->id !== (int) $user->id) return response()->json(['message' => 'Sign in first.'], 401);
             // A confirmed number can belong to only one account, so it can be used to sign in.
             if (User::where('phone', $phone)->whereNotNull('phone_verified_at')->where('id', '!=', $user->id)->exists()) {
                 $fail('This number is already confirmed on another TBH One account.');

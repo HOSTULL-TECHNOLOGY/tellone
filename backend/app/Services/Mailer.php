@@ -44,13 +44,27 @@ class Mailer
         return self::send($user->email, 'Your TBH One application: '.$role, $text);
     }
 
-    /** To every National Safeguarding Lead (safeguarding role without a state). Contains the reference only, never the report. */
-    public static function sendSafeguardingAlert(string $reference, string $what): void
+    /**
+     * To every National Safeguarding Lead (safeguarding role without a state) AND the SAFEGUARDING_ALERT_EMAIL inbox, so an
+     * alert reaches someone even before any lead is assigned. Contains the reference only, never the report.
+     * Returns how many addresses it was sent to.
+     */
+    public static function sendSafeguardingAlert(string $reference, string $what): int
     {
         $leads = \App\Models\RoleAssignment::where('role', 'safeguarding')->where('status', 'active')->whereNull('scope_type')->pluck('user_id');
-        foreach (User::whereIn('id', $leads)->get() as $u) {
-            self::send($u->email, "[TBH One Safeguarding] {$reference}", "{$what}\n\nCase: {$reference}\nOpen your Safeguarding dashboard to read it (the report itself is never sent by email).\n\nTBH One");
+        $to = User::whereIn('id', $leads)->pluck('email')->all();
+        if ($fallback = config('safeguarding.alert_email')) $to[] = strtolower(trim($fallback));
+        $to = array_values(array_unique(array_filter($to)));
+        if (! $to) {
+            Log::critical("Safeguarding alert for {$reference} reached NOBODY: assign a National Safeguarding Lead and set SAFEGUARDING_ALERT_EMAIL.");
+            return 0;
         }
+        $sent = 0;
+        foreach ($to as $address) {
+            $sent += (int) self::send($address, "[TBH One Safeguarding] {$reference}", "{$what}\n\nCase: {$reference}\nOpen your Safeguarding dashboard to read it (the report itself is never sent by email).\n\nTBH One");
+        }
+        if ($sent === 0) Log::critical("Safeguarding alert for {$reference} could not be emailed to anyone (SMTP failure).");
+        return $sent;
     }
 
     private static function send(string $to, string $subject, string $text): bool
@@ -59,7 +73,8 @@ class Mailer
             Mail::raw($text, fn ($m) => $m->to($to)->subject($subject));
             return true;
         } catch (Throwable $e) {
-            Log::error('Mail to '.$to.' failed: '.$e->getMessage());
+            // No email address in the log (personal data); the subject says which kind of email failed.
+            Log::error('Mail "'.$subject.'" failed: '.$e->getMessage());
             return false;
         }
     }

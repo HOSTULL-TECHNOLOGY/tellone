@@ -20,4 +20,7 @@ return [
     // Only the National Safeguarding Lead may see these (never state focal points).
     'lead_only' => ['sexual_abuse', 'child_safety'],
     'statuses' => ['new', 'triaged', 'investigating', 'escalated', 'resolved', 'closed'],
+    // Monitored inbox that receives every safeguarding alert (reference only) in addition to the National Leads, so an
+    // alert is never lost before a lead is assigned. Set it before launch.
+    'alert_email' => env('SAFEGUARDING_ALERT_EMAIL'),
 ];

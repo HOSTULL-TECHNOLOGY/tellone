@@ -52,11 +52,13 @@ class RolesAdminController
         $a = $this->scopedApplications($request)->where('id', $id)->first();
         if (! $a) return response()->json(['message' => 'Not found.'], 404);
         if ($a->status !== 'pending') throw ValidationException::withMessages(['decision' => 'This application has already been decided.']);
-        if ($a->user_id === $request->user()->id) throw ValidationException::withMessages(['decision' => 'You cannot decide your own application.']);
+        if ((int) $a->user_id === (int) $request->user()->id) throw ValidationException::withMessages(['decision' => 'You cannot decide your own application.']);
         if ($data['decision'] === 'reject' && empty($data['note'])) throw ValidationException::withMessages(['note' => 'Give the applicant a short reason.']);
         $applicant = User::findOrFail($a->user_id);
         DB::transaction(function () use ($a, $data, $request, $applicant) {
-            DB::table('role_applications')->where('id', $a->id)->update(['status' => $data['decision'] === 'approve' ? 'approved' : 'rejected', 'reviewed_by_id' => $request->user()->id, 'reviewed_at' => now(), 'review_note' => $data['note'] ?? null, 'updated_at' => now()]);
+            // Conditional update: if two reviewers decide at the same moment, only the first decision is applied.
+            $n = DB::table('role_applications')->where('id', $a->id)->where('status', 'pending')->update(['status' => $data['decision'] === 'approve' ? 'approved' : 'rejected', 'reviewed_by_id' => $request->user()->id, 'reviewed_at' => now(), 'review_note' => $data['note'] ?? null, 'updated_at' => now()]);
+            if ($n !== 1) throw ValidationException::withMessages(['decision' => 'Someone else has just decided this application. Reload to see the result.']);
             if ($data['decision'] === 'approve') {
                 [$type, $sid] = match (config("roles.roles.{$a->role}.scope")) { 'lga' => ['lga', $a->lga_id], 'state' => ['state', $a->state_id], 'country' => ['country', null], default => [null, null] };
                 RoleAssignment::updateOrCreate(['user_id' => $a->user_id, 'role' => $a->role, 'scope_type' => $type, 'scope_id' => $sid], ['scope_label' => $a->scope_label, 'status' => 'active', 'starts_at' => now(), 'ends_at' => null, 'granted_by_id' => $request->user()->id]);
@@ -91,7 +93,7 @@ class RolesAdminController
         if (! $this->isNational($request)) return response()->json(['message' => 'Only the National team can grant roles.'], 403);
         $data = $request->validate(['role' => ['required', Rule::in(array_diff(array_keys(config('roles.roles')), ['member']))], 'state' => ['nullable', 'exists:states,slug'], 'lga' => ['nullable', 'string'], 'scope_label' => ['nullable', 'string', 'max:120'], 'reason' => ['required', 'string', 'max:500']]);
         $u = User::findOrFail($userId);
-        if ($u->id === $request->user()->id) throw ValidationException::withMessages(['role' => 'You cannot change your own roles.']);
+        if ((int) $u->id === (int) $request->user()->id) throw ValidationException::withMessages(['role' => 'You cannot change your own roles.']);
         $state = ! empty($data['state']) ? State::where('slug', $data['state'])->first() : null;
         $lga = ($state && ! empty($data['lga'])) ? Lga::where('state_id', $state->id)->where('slug', $data['lga'])->first() : null;
         $scope = config("roles.roles.{$data['role']}.scope");
@@ -109,7 +111,7 @@ class RolesAdminController
         $data = $request->validate(['status' => ['required', Rule::in(['active', 'suspended', 'ended'])], 'reason' => ['required', 'string', 'max:500']]);
         $a = RoleAssignment::findOrFail($assignmentId);
         if ($a->role === 'member') throw ValidationException::withMessages(['status' => 'Membership itself cannot be changed here.']);
-        if ($a->user_id === $request->user()->id) throw ValidationException::withMessages(['status' => 'You cannot change your own roles.']);
+        if ((int) $a->user_id === (int) $request->user()->id) throw ValidationException::withMessages(['status' => 'You cannot change your own roles.']);
         $a->update(['status' => $data['status'], 'ends_at' => $data['status'] === 'ended' ? now() : null, 'status_reason' => $data['reason']]);
         Roles::revokeSessions(User::findOrFail($a->user_id));
         AuditLog::record('role.'.$data['status'], $request->user()->id, 'role_assignment', $a->id, ['role' => $a->role, 'reason' => $data['reason']]);

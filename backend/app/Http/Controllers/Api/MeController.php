@@ -11,6 +11,7 @@ use App\Models\LoginAttempt;
 use App\Models\State;
 use App\Models\User;
 use App\Support\Campaign;
+use App\Support\Installed;
 use App\Support\Phone;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -72,6 +73,11 @@ class MeController
             if ($phone !== $user->phone) { $changes['phone'] = $phone; $changes['phone_verified_at'] = null; }
         }
         if (array_key_exists('email', $data) && $data['email'] !== $user->email) {
+            // The email address is the way to reset the password, so changing it needs the current password: a stolen
+            // session alone must not be enough to take the account over.
+            if (! Hash::check((string) $request->input('current_password'), $user->password)) {
+                throw ValidationException::withMessages(['current_password' => 'Enter your current password to change your email address.']);
+            }
             $changes['email'] = $data['email'];
             $changes['email_verified_at'] = null;
         }
@@ -166,6 +172,25 @@ class MeController
             'sign_in_history' => LoginAttempt::where('email', $user->email)->latest('id')->limit(200)->get(['ip_address', 'succeeded', 'created_at']),
             'activity_log' => AuditLog::where('subject_type', 'user')->where('subject_id', $user->id)->latest('id')->limit(500)->get(['action', 'meta', 'ip_address', 'created_at']),
         ];
+        // Optional areas: each is included only once its table exists, so a missing table never breaks the export.
+        if (Installed::has('role_applications')) {
+            $payload['role_applications'] = DB::table('role_applications')->where('user_id', $user->id)->orderBy('id')
+                ->get(['role', 'scope_label', 'motivation', 'experience', 'status', 'review_note', 'conduct_accepted_at', 'vetting_consent_at', 'reviewed_at', 'created_at']);
+        }
+        if (Installed::has('volunteer_applications')) {
+            $payload['volunteer_applications'] = DB::table('volunteer_applications')->where('user_id', $user->id)->orderBy('id')
+                ->get(['first_name', 'last_name', 'email', 'phone', 'interest', 'availability', 'method', 'skills', 'motivation', 'why_volunteer', 'consent_at', 'privacy_version', 'created_at']);
+        }
+        if (Installed::has('safeguarding_incidents')) {
+            // Reports made under the member's name: reference, category and progress only. The description and the people
+            // involved may contain other people's personal data, so they are not exported (ask the DPO for a full copy).
+            $payload['safeguarding_reports'] = DB::table('safeguarding_incidents')->where('reporter_user_id', $user->id)->orderBy('id')
+                ->get(['reference', 'category', 'status', 'created_at']);
+        }
+        if (Installed::has('crm_sync')) {
+            $crm = DB::table('crm_sync')->where('entity', 'member')->where('entity_id', $user->id)->first(['status', 'sent_at']);
+            $payload['shared_with_zoho_crm'] = $crm ? ['status' => $crm->status, 'sent_at' => $crm->sent_at] : null;
+        }
         AuditLog::record('user.exported', $user->id, 'user', $user->id);
         return response()->json($payload, 200, ['Content-Disposition' => 'attachment; filename="tbh-one-my-data.json"'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
     }
@@ -187,6 +212,9 @@ class MeController
             LoginAttempt::where('email', $user->email)->delete();
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
             DB::table('otp_codes')->where('user_id', $id)->delete();
+            // Volunteer applications hold name, email and phone: erase them with the account (the table's foreign key only
+            // unlinks them). Safeguarding reports are kept on purpose (safeguarding record retention).
+            if (Installed::has('volunteer_applications')) DB::table('volunteer_applications')->where('user_id', $id)->delete();
             // Audit entries stay (SH-14) but keep no personal details: ids and action names only.
             AuditLog::where('actor_user_id', $id)->orWhere(fn ($q) => $q->where('subject_type', 'user')->where('subject_id', $id))->update(['ip_address' => null]);
             $user->delete(); // consents, roles and points cascade
