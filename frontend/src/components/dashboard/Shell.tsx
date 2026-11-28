@@ -18,6 +18,9 @@ export function RoleIcon({ name, size = 18 }: { name: string; size?: number }) {
   return <I size={size} aria-hidden />;
 }
 
+/** Dashboards that run on the TBH One API (no sample data). The others still show sample data and say so. */
+const LIVE_DASHBOARDS = new Set<RoleKey>(["member"]);
+
 const dash = (role: string, section = "overview") => (section === "overview" ? `/dashboard/${role}` : `/dashboard/${role}/${section}`);
 
 /**
@@ -110,7 +113,7 @@ export function DashboardShell({ role, section, children }: { role: RoleKey; sec
             <Link href="/report" prefetch={false} className="btn btn-sm btn-outline dash-report" title="Report a concern">
               <ShieldAlert size={16} aria-hidden /> <span>Report a concern</span>
             </Link>
-            <Notifications role={role} />
+            <Notifications />
             <Link href="/support" prefetch={false} className="icon-btn" aria-label="Help and support">
               <CircleHelp size={20} aria-hidden />
             </Link>
@@ -123,9 +126,11 @@ export function DashboardShell({ role, section, children }: { role: RoleKey; sec
           </p>
           {children(user)}
         </main>
-        <footer className="dash-foot small muted">
-          <span className="chip chip-demo">Prototype</span> Demo data and simulated actions. Nothing here reaches a real database, payment provider or messaging service.
-        </footer>
+        {!LIVE_DASHBOARDS.has(role) && (
+          <footer className="dash-foot small muted">
+            <span className="chip chip-demo">Sample data</span> This dashboard is not connected to the TBH One platform yet. Nothing here reaches a real database, payment provider or messaging service.
+          </footer>
+        )}
       </div>
     </div>
   );
@@ -201,44 +206,21 @@ function usePopover() {
   return { open, setOpen, ref };
 }
 
-const NOTES: Partial<Record<RoleKey, string[]>> = {
-  member: ["Your Impact Points for joining were verified (+100).", "A project you funded posted delivery photos."],
-  "street-leader": ["New task: flier drop, 300 fliers, due Saturday.", "Payment of ₦1,500 approved."],
-  "ward-leader": ["4 task proofs waiting for review.", "An approval is close to the 48-hour escalation limit."],
-  "state-coordinator": ["Critical incident in Zaria LGA — 38 min left to respond.", "3 ward leader applications to vet."],
-  finance: ["2 payouts approved and waiting for a second person to release.", "A ₦1,250,000 contribution is held for ID checks."],
-  safeguarding: ["New critical incident reported (anonymous).", "Weekly safeguarding report due Monday."],
-  dpo: ["2 deletion requests due within 7 days."],
-  "shop-ops": ["Low stock: caps (XL).", "5 orders past the 48-hour dispatch window."],
-};
-
-function Notifications({ role }: { role: RoleKey }) {
+/** No notification service is connected yet, so the bell never shows invented messages. */
+function Notifications() {
   const { open, setOpen, ref } = usePopover();
-  const [read, setRead] = useState(false);
-  const items = NOTES[role] ?? ["You're all caught up."];
-  const unread = read ? 0 : NOTES[role]?.length ?? 0;
   return (
     <div className="dash-pop" ref={ref}>
-      <button type="button" className="icon-btn dash-bell" aria-expanded={open} aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`} onClick={() => setOpen(!open)}>
+      <button type="button" className="icon-btn dash-bell" aria-expanded={open} aria-label="Notifications" onClick={() => setOpen(!open)}>
         <Bell size={20} aria-hidden />
-        {unread > 0 && <span className="dash-dot">{unread}</span>}
       </button>
       {open && (
         <div className="dash-pop-panel" role="dialog" aria-label="Notifications">
           <div className="dash-pop-head">
             <strong>Notifications</strong>
-            {unread > 0 && (
-              <button type="button" className="linklike small" onClick={() => setRead(true)}>
-                Mark all read
-              </button>
-            )}
           </div>
-          <ul role="list">
-            {items.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
-          <p className="small muted">In-app, SMS and WhatsApp notifications are opt-in with a daily cap (SH-9).</p>
+          <p>No notifications yet.</p>
+          <p className="small muted">In-app notifications are coming soon. Important updates, such as decisions on your applications, are emailed to you.</p>
         </div>
       )}
     </div>

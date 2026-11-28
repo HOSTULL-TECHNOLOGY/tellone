@@ -11,15 +11,21 @@ import { FormSuccess } from "@/components/ui/Form";
  */
 export function SignedOut() {
   const [cleared, setCleared] = useState(false);
+  const [deleted, setDeleted] = useState(false);
   useEffect(() => {
     const done = signOut();
+    setDeleted(new URLSearchParams(window.location.search).get("account") === "deleted");
     setCleared(true);
     void done;
   }, []);
   if (!cleared) return <div className="auth-card" aria-busy="true" />;
   return (
     <div className="auth-card form-grid">
-      <FormSuccess title="You're signed out">On a shared phone, also close the browser tab.</FormSuccess>
+      {deleted ? (
+        <FormSuccess title="Your account has been deleted">Your personal data has been removed and you are signed out everywhere. You are welcome to join again at any time.</FormSuccess>
+      ) : (
+        <FormSuccess title="You're signed out">On a shared phone, also close the browser tab.</FormSuccess>
+      )}
       <div className="form-actions">
         <Link href="/" className="btn btn-primary">
           Back to the website

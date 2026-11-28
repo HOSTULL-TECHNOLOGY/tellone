@@ -197,6 +197,17 @@ export async function refreshUser(): Promise<void> {
   }
 }
 
+/** After the API returns an updated user (PATCH /me and similar): keep the stored session in step. */
+export function storeUser(user: ApiUser) {
+  const s = readStored();
+  if (s) writeStored({ ...s, user });
+}
+
+/** After the account is deleted: forget the session here (the server has already revoked every token). */
+export function forgetSession() {
+  writeStored(null);
+}
+
 export function switchRole(role: RoleKey) {
   const s = readStored();
   if (s) writeStored({ ...s, activeRole: role });

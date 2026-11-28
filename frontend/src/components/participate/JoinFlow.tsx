@@ -7,7 +7,8 @@ import { AlertCircle, Download, HandCoins, LayoutDashboard, MailCheck } from "lu
 import { CheckField, SelectField, SubmitButton, TextField, isEmail } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Page";
 import { memberRef, register, type AccountUser, type RegisterPayload } from "@/lib/auth";
-import { api, ApiError, errorMessage } from "@/lib/api";
+import { ApiError, errorMessage } from "@/lib/api";
+import { LGA_LOAD_ERROR, useLgas } from "@/lib/geo";
 import { states } from "@/data/states";
 import { href, localeMeta, locales, type Locale } from "@/lib/i18n";
 
@@ -42,8 +43,6 @@ export function JoinFlow({ locale, dashboardHref, fundHref }: { locale: Locale; 
   const [formErr, setFormErr] = useState("");
   const [f, setF] = useState({ firstName: "", lastName: "", email: "", phone: "", password: "", password2: "", country: "", state: "", lga: "", ward: "", language: locale as string, pledge: "" });
   const [consent, setConsent] = useState({ membership: false, updates: false, ai: false, photos: false, adult: false, terms: false });
-  const [lgas, setLgas] = useState<{ slug: string; name: string }[]>([]);
-  const [lgaState, setLgaState] = useState<"idle" | "loading" | "error">("idle");
   const [done, setDone] = useState<{ user: AccountUser; emailSent: boolean } | null>(null);
   const [referral, setReferral] = useState("");
 
@@ -56,22 +55,8 @@ export function JoinFlow({ locale, dashboardHref, fundHref }: { locale: Locale; 
   }, []);
 
   // LGAs come from the API so their names and slugs are exactly what the server accepts.
-  useEffect(() => {
-    setLgas([]);
-    up("lga", "");
-    if (!f.state) return setLgaState("idle");
-    const ctl = new AbortController();
-    setLgaState("loading");
-    api<{ lgas: { slug: string; name: string }[] }>(`/geo/states/${encodeURIComponent(f.state)}/lgas`, { token: null, signal: ctl.signal })
-      .then((r) => {
-        setLgas(r.lgas);
-        setLgaState("idle");
-      })
-      .catch((e) => {
-        if ((e as Error)?.name !== "AbortError") setLgaState("error");
-      });
-    return () => ctl.abort();
-  }, [f.state]);
+  const { lgas, status: lgaState, options: lgaOptions } = useLgas(f.state);
+  useEffect(() => up("lga", ""), [f.state]);
 
   if (done) return <Welcome user={done.user} emailSent={done.emailSent} pledge={f.pledge} dashboardHref={dashboardHref} fundHref={fundHref} />;
 
@@ -154,10 +139,10 @@ export function JoinFlow({ locale, dashboardHref, fundHref }: { locale: Locale; 
               label={abroad ? "Your family's LGA (optional)" : "Local government area (LGA)"}
               value={f.lga}
               onChange={(e) => up("lga", e.target.value)}
-              options={lgas.map((l) => ({ value: l.slug, label: l.name }))}
+              options={lgaOptions}
               placeholder={!f.state ? "Choose the state first" : lgaState === "loading" ? "Loading…" : "Choose an LGA"}
               disabled={!f.state || lgaState === "loading"}
-              error={err.lga ?? (lgaState === "error" ? "The list of LGAs could not be loaded. Check your connection and choose the state again." : undefined)}
+              error={err.lga ?? (lgaState === "error" ? LGA_LOAD_ERROR : undefined)}
               required={!abroad}
             />
             <TextField label="Ward (optional)" value={f.ward} onChange={(e) => up("ward", e.target.value)} error={err.ward} maxLength={120} />
