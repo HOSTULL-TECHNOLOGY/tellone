@@ -62,6 +62,32 @@ class SafeguardingTest extends TestCase
         $this->assertStringNotContainsString('threatened', $mail[0]->getOriginalMessage()->getTextBody(), 'the report itself is never emailed');
     }
 
+    public function test_the_queue_puts_critical_first_and_hides_lead_only_cases_from_focal_points(): void
+    {
+        $kano = $this->makeState('kano');
+        $report = fn (string $cat) => $this->postJson('/v1/reports', ['category' => $cat, 'description' => 'Something that needs the safeguarding team to look at it.', 'state' => 'kano', 'anonymous' => true])->assertCreated()->json('reference');
+        $low = $report('other');
+        $critical = $report('threat_violence');
+        $leadOnly = $report('sexual_abuse');
+
+        $lead = $this->tokenFor($this->makeUser(null, ['safeguarding']));
+        $refs = collect($this->as($lead)->getJson('/v1/safeguarding/incidents?status=open')->assertOk()->json('incidents'))->pluck('reference')->all();
+        $this->assertSame($critical, $refs[0] === $leadOnly ? $refs[1] : $refs[0], 'critical cases come first');
+        $this->assertSame($low, end($refs), 'low severity comes last');
+        $this->assertContains($leadOnly, $refs);
+
+        $focal = $this->tokenFor($this->makeUser($kano, ['safeguarding' => $kano->id]));
+        $seen = collect($this->as($focal)->getJson('/v1/safeguarding/incidents')->assertOk()->assertJsonPath('is_lead', false)->json('incidents'))->pluck('reference')->all();
+        $this->assertNotContains($leadOnly, $seen, 'focal points never see sexual-abuse cases');
+        $this->as($focal)->getJson("/v1/safeguarding/incidents/$leadOnly")->assertNotFound();
+
+        // Acting on a case records the first response and the action
+        $this->as($focal)->postJson("/v1/safeguarding/incidents/$critical/actions", ['type' => 'assign_to_me'])->assertOk()->assertJsonPath('incident.status', 'triaged');
+        $this->as($focal)->postJson("/v1/safeguarding/incidents/$critical/actions", ['type' => 'status', 'status' => 'closed'])->assertStatus(422)->assertJsonValidationErrors('outcome');
+        $this->as($focal)->postJson("/v1/safeguarding/incidents/$critical/actions", ['type' => 'status', 'status' => 'resolved', 'outcome' => 'Spoke to the organisers; the person was removed.'])->assertOk()->assertJsonPath('incident.status', 'resolved');
+        $this->assertNotNull(DB::table('safeguarding_incidents')->where('reference', $critical)->value('first_response_at'));
+    }
+
     public function test_an_anonymous_report_stores_no_reporter_details(): void
     {
         $member = $this->tokenFor($this->makeUser(), false);

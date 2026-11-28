@@ -54,7 +54,8 @@ class SafeguardingController
         $q = $this->scoped($request);
         if ($s = $request->query('status')) $s === 'open' ? $q->whereNotIn('status', ['resolved', 'closed']) : $q->where('status', $s);
         if ($sev = $request->query('severity')) $q->where('severity', $sev);
-        $rows = $q->orderByRaw("FIELD(severity,'critical','high','low')")->orderBy('due_at')->limit(300)->get();
+        // CASE instead of MySQL's FIELD(): same order (critical, high, low), and portable to SQLite for the tests.
+        $rows = $q->orderByRaw("CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 ELSE 2 END")->orderBy('due_at')->limit(300)->get();
         return response()->json(['incidents' => $rows->map(fn ($i) => self::row($i)), 'is_lead' => $this->isLead($request)]);
     }
 
