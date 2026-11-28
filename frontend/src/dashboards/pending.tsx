@@ -44,3 +44,14 @@ export function PendingDashboard({ role, section }: { role: RoleKey; section: st
     </DashboardShell>
   );
 }
+
+/** One dashboard section that is not connected yet (used inside dashboards that are partly live). */
+export function SectionComingSoon({ title, role }: { title: string; role: RoleKey }) {
+  return (
+    <Panel title={title}>
+      <Notice tone="info" title="Coming soon">
+        This part of the {roleByKey(role)?.label ?? ""} dashboard is being connected to the TBH One platform. Nothing is shown until it works with real records.
+      </Notice>
+    </Panel>
+  );
+}
