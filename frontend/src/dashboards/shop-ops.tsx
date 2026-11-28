@@ -10,7 +10,7 @@ import { ConfirmDialog, Dialog } from "@/components/ui/Interactive";
 import { CheckField, SelectField, TextArea, TextField } from "@/components/ui/Form";
 import { EmptyState, Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import type { Order } from "@/lib/orders";
 import { campaignDates } from "@/config/site";
 import { categories, coupons as seedCoupons, dispatchHeld, ORDER_STATES, partnerOffers, products as catalogue, shopPromotionsOpen, VENDORS, type Coupon, type Product, type ProductCategory } from "@/data/shop";
@@ -56,7 +56,7 @@ export default function ShopOpsDashboard({ section }: { section: string }) {
   );
 }
 
-function ShopOps({ section, user }: { section: string; user: DemoUser }) {
+function ShopOps({ section, user }: { section: string; user: AccountUser }) {
   const me = `${user.firstName} ${user.lastName}`;
   const { orders, ready } = useAllOrders();
   const [audit, addAudit] = useAudit("tbh-ofc-shop-audit");

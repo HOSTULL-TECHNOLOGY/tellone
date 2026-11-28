@@ -15,7 +15,7 @@ import { DataTable } from "@/components/ui/DataTable";
 import { useToast } from "@/components/ui/Toast";
 import { phaseAt, promotionsAllowed } from "@/lib/campaign";
 import { readPref } from "@/lib/prefs";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { dailyActions, memberBenefits, memberDemo, memberEvents, memberGroups, pointActions, recommendedProjects, rewardTiers } from "@/data/mock/field";
 import { AuditPanel, DemoTag, download, fmtDate, useAudit, usePersisted } from "./field/common";
 
@@ -48,7 +48,7 @@ export default function MemberDashboard({ section }: { section: string }) {
   return <DashboardShell role="member" section={section}>{(user) => <MemberScreens section={section} user={user} />}</DashboardShell>;
 }
 
-function MemberScreens({ section, user }: { section: string; user: DemoUser }) {
+function MemberScreens({ section, user }: { section: string; user: AccountUser }) {
   const [done, setDone] = usePersisted<string[]>("tbh-m-done", memberDemo.completed);
   const points = memberDemo.points + done.filter((d) => !memberDemo.completed.includes(d)).reduce((s, k) => s + (pointActions.find((a) => a.key === k)?.points ?? 0), 0);
   switch (section) {
@@ -85,7 +85,7 @@ function MemberScreens({ section, user }: { section: string; user: DemoUser }) {
 }
 
 /* MB-1, MB-2 */
-function Today({ user, points }: { user: DemoUser; points: number }) {
+function Today({ user, points }: { user: AccountUser; points: number }) {
   const day = Math.floor(Date.now() / 86_400_000);
   const action = dailyActions[day % dailyActions.length];
   const next = rewardTiers.find((t) => t.points > points) ?? rewardTiers[rewardTiers.length - 1];
@@ -222,7 +222,7 @@ function Points({ points, done, setDone }: { points: number; done: string[]; set
 }
 
 /* MB-4 */
-function Referrals({ user }: { user: DemoUser }) {
+function Referrals({ user }: { user: AccountUser }) {
   const link = `https://tbhone.example/join?ref=${user.id.replace("u-", "").toUpperCase()}`;
   const msg = `I joined TBH One — Tell One, Bring One, Help One. It's free. Join with my link: ${link}`;
   return (
@@ -317,7 +317,7 @@ function Giveaway() {
 }
 
 /* MB-6 */
-function Benefits({ user }: { user: DemoUser }) {
+function Benefits({ user }: { user: AccountUser }) {
   const [kind, setKind] = useState("All");
   const [state, setState] = useState(user.state);
   const kinds = ["All", ...Array.from(new Set(memberBenefits.map((b) => b.kind)))];
@@ -349,7 +349,7 @@ function Benefits({ user }: { user: DemoUser }) {
 }
 
 /* MB-7 */
-function Events({ user }: { user: DemoUser }) {
+function Events({ user }: { user: AccountUser }) {
   const [rsvps, setRsvps] = usePersisted<string[]>("tbh-m-rsvp", []);
   const toast = useToast();
   return (
@@ -389,7 +389,7 @@ function Events({ user }: { user: DemoUser }) {
 }
 
 /* MB-8, MB-9 */
-function Projects({ user }: { user: DemoUser }) {
+function Projects({ user }: { user: AccountUser }) {
   const [own, setOwn] = useState<Contribution[]>([]);
   useEffect(() => setOwn(readOwnContributions()), []);
   const all: Contribution[] = [...own, ...memberDemo.contributions.map((c) => ({ ...c, source: "demo" as const }))];
@@ -492,7 +492,7 @@ function Projects({ user }: { user: DemoUser }) {
   );
 }
 
-function Receipt({ c, user, onClose }: { c: Contribution | null; user: DemoUser; onClose: () => void }) {
+function Receipt({ c, user, onClose }: { c: Contribution | null; user: AccountUser; onClose: () => void }) {
   if (!c) return null;
   const text = `TBH One — contribution receipt (PROTOTYPE)\nReference: ${c.ref}\nContributor: ${user.firstName} ${user.lastName}\nProject: ${c.projectTitle}\nAmount: ${naira(c.amount)}\nDate: ${fmtDate(c.date)}\nStatus: ${c.status ?? ""}\n\nThis is a demo receipt. No money was received.`;
   return (
@@ -626,7 +626,7 @@ function Groups() {
 }
 
 /* MB-13 */
-function IdCard({ user }: { user: DemoUser }) {
+function IdCard({ user }: { user: AccountUser }) {
   const [svg, setSvg] = useState("");
   const code = `${memberDemo.memberNo}-${user.id.slice(-3).toUpperCase()}`;
   const payload = `TBHONE|MEMBER|${code}|${user.firstName}|${user.state}`;
@@ -678,7 +678,7 @@ function IdCard({ user }: { user: DemoUser }) {
 }
 
 /* MB-14 */
-function Apply({ user }: { user: DemoUser }) {
+function Apply({ user }: { user: AccountUser }) {
   type App = { role: string; at: string; status: string };
   const [apps, setApps] = usePersisted<App[]>("tbh-m-apps", []);
   const [role, setRole] = useState("");
@@ -740,7 +740,7 @@ function Apply({ user }: { user: DemoUser }) {
 }
 
 /* SH-5, SH-9, SH-13 */
-function Settings({ user }: { user: DemoUser }) {
+function Settings({ user }: { user: AccountUser }) {
   const [prefs, setPrefs] = usePersisted("tbh-m-settings", { language: "English", consentSms: true, consentWhatsApp: false, consentAiCalls: false, consentPhotos: false, notifyInApp: true, notifySms: false, notifyWhatsApp: false, dailyCap: "3" });
   const [confirm, setConfirm] = useState(false);
   const [deleteReq, setDeleteReq] = usePersisted<string | null>("tbh-m-delete", null);

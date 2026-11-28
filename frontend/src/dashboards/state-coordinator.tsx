@@ -10,7 +10,7 @@ import { ConfirmDialog, Dialog } from "@/components/ui/Interactive";
 import { DataTable } from "@/components/ui/DataTable";
 import { EmptyState, Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { stateApprovals, stateEvents, stateIncidents, stateLgas, stateLogistics, statePayments, statePipeline } from "@/data/mock/field";
 import { AuditPanel, DemoTag, download, fmtDate, toCsv, useAudit, usePersisted } from "./field/common";
 
@@ -24,7 +24,7 @@ export default function StateCoordinatorDashboard({ section }: { section: string
   return <DashboardShell role="state-coordinator" section={section}>{(user) => <Screens section={section} user={user} />}</DashboardShell>;
 }
 
-function Screens({ section, user }: { section: string; user: DemoUser }) {
+function Screens({ section, user }: { section: string; user: AccountUser }) {
   const audit = useAudit("state", `${user.firstName} ${user.lastName} (state coordinator)`);
   switch (section) {
     case "map":
@@ -515,7 +515,7 @@ function Incidents({ log }: { log: (w: string) => void }) {
 }
 
 /* ST-9 — payments over threshold need a second reviewer */
-function Payments({ log, user }: { log: (w: string) => void; user: DemoUser }) {
+function Payments({ log, user }: { log: (w: string) => void; user: AccountUser }) {
   const [done, setDone] = usePersisted<Record<string, string>>("tbh-st-payments", {});
   const [busy, setBusy] = useState<string | null>(null);
   const toast = useToast();

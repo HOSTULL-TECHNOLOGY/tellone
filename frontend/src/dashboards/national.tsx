@@ -11,7 +11,7 @@ import { ConfirmDialog, Dialog } from "@/components/ui/Interactive";
 import { CheckField, SelectField, TextArea, TextField, simulate } from "@/components/ui/Form";
 import { EmptyState, Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { phaseAt, promotionsAllowed, timeToElection } from "@/lib/campaign";
 import { campaignDates } from "@/config/site";
 import { states } from "@/data/states";
@@ -48,7 +48,7 @@ export default function NationalDashboard({ section }: { section: string }) {
   );
 }
 
-function National({ section, user }: { section: string; user: DemoUser }) {
+function National({ section, user }: { section: string; user: AccountUser }) {
   const me = `${user.firstName} ${user.lastName}`;
   const [projects, setProjects] = usePersisted<PipelineProject[]>("tbh-ofc-pipeline", seedPipeline);
   const [audit, addAudit] = useAudit("tbh-ofc-nc-audit");

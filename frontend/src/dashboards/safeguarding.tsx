@@ -9,7 +9,7 @@ import { ConfirmDialog, Dialog } from "@/components/ui/Interactive";
 import { SelectField, TextArea, TextField } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { escalationContacts, incidents as seed, managedUsers, SG_TARGET_HOURS, weeklySg, type Incident } from "@/data/mock/backoffice";
 import { fmtDuration, shortDateTime, stamp, useAudit, useNow, usePersisted } from "./office/common";
 
@@ -24,7 +24,7 @@ export default function SafeguardingDashboard({ section }: { section: string }) 
   );
 }
 
-function Safeguarding({ section, user }: { section: string; user: DemoUser }) {
+function Safeguarding({ section, user }: { section: string; user: AccountUser }) {
   const me = `${user.firstName} ${user.lastName}`;
   const [items, setItems] = usePersisted<Incident[]>("tbh-ofc-incidents", seed);
   const [audit, addAudit] = useAudit("tbh-ofc-sg-audit");

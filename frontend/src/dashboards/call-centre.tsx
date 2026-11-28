@@ -10,7 +10,7 @@ import { CopyButton, Dialog } from "@/components/ui/Interactive";
 import { SelectField, TextArea, TextField, isNgPhone, simulate } from "@/components/ui/Form";
 import { EmptyState, Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { knowledge } from "@/data/knowledge";
 import { callerDirectory, escalations as seedEsc, SLA_BY_PRIORITY, tickets as seedTickets, type Escalation, type Ticket } from "@/data/mock/backoffice";
 import { fmtDuration, shortDateTime, useAudit, useNow, usePersisted } from "./office/common";
@@ -32,7 +32,7 @@ export default function CallCentreDashboard({ section }: { section: string }) {
   );
 }
 
-function CallCentre({ section, user }: { section: string; user: DemoUser }) {
+function CallCentre({ section, user }: { section: string; user: AccountUser }) {
   const me = `${user.firstName} ${user.lastName}`;
   const [tickets, setTickets] = usePersisted<Ticket[]>("tbh-ofc-cc-tickets", seedTickets);
   const [, addAudit] = useAudit("tbh-ofc-cc-audit");

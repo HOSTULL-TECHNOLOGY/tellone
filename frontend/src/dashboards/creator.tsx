@@ -10,7 +10,7 @@ import { DataTable } from "@/components/ui/DataTable";
 import { EmptyState, Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
 import Link from "next/link";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { briefs, creatorPerformance, translationMemory, type Brief } from "@/data/mock/field";
 import { AuditPanel, DemoTag, download, fmtDate, useAudit, usePersisted } from "./field/common";
 
@@ -55,7 +55,7 @@ function useWork() {
   return usePersisted<Work[]>("tbh-cr-work", SEED);
 }
 
-function Screens({ section, user }: { section: string; user: DemoUser }) {
+function Screens({ section, user }: { section: string; user: AccountUser }) {
   const audit = useAudit("creator", `${user.firstName} ${user.lastName} (creator)`);
   switch (section) {
     case "work":
@@ -472,7 +472,7 @@ function Reviews({ log, items }: { log: (w: string) => void; items: { at: string
 }
 
 /* CR-5 */
-function Earnings({ user, log }: { user: DemoUser; log: (w: string) => void }) {
+function Earnings({ user, log }: { user: AccountUser; log: (w: string) => void }) {
   const [work, setWork] = useWork();
   const toast = useToast();
   const approved = work.filter((w) => stage(w) === "Approved");
@@ -667,7 +667,7 @@ const QUIZ = [
   { q: "A market trader appears clearly in your vox pop. You need…", options: ["Their signed consent form", "Nothing if it’s a public place", "A verbal OK only"], answer: 0 },
   { q: "A business offers to pay you to post a campaign video.", options: ["Accept quietly", "Declare the sponsorship on submission", "Post from a different account"], answer: 1 },
 ];
-function Conduct({ user, log }: { user: DemoUser; log: (w: string) => void }) {
+function Conduct({ user, log }: { user: AccountUser; log: (w: string) => void }) {
   const [signed, setSigned] = usePersisted<string | null>("tbh-cr-coc", "2026-05-02T10:00:00Z");
   const [agree, setAgree] = useState(false);
   const [quiz, setQuiz] = useState(false);

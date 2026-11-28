@@ -10,7 +10,7 @@ import { ConfirmDialog, Dialog } from "@/components/ui/Interactive";
 import { DataTable } from "@/components/ui/DataTable";
 import { EmptyState, Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { aspirantCalendar, aspirantOrders, packages, sharedAdSlots, type AspirantOrder } from "@/data/mock/field";
 import { AuditPanel, DemoTag, download, fmtDate, toCsv, useAudit, usePersisted } from "./field/common";
 
@@ -29,7 +29,7 @@ export default function AspirantDashboard({ section }: { section: string }) {
 const useOrders = () => usePersisted<AspirantOrder[]>("tbh-as-orders", aspirantOrders);
 const useBookings = () => usePersisted<Booking[]>("tbh-as-bookings", []);
 
-function Screens({ section, user }: { section: string; user: DemoUser }) {
+function Screens({ section, user }: { section: string; user: AccountUser }) {
   const audit = useAudit("aspirant", `${user.firstName} ${user.lastName} (aspirant)`);
   switch (section) {
     case "orders":
@@ -362,7 +362,7 @@ function SharedAds({ log }: { log: (w: string) => void }) {
 }
 
 /* AS-5 */
-function Invoices({ user }: { user: DemoUser }) {
+function Invoices({ user }: { user: AccountUser }) {
   const [orders] = useOrders();
   const [bookings] = useBookings();
   const lines = [

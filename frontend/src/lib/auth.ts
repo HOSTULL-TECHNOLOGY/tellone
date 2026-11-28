@@ -1,121 +1,239 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { RoleKey } from "@/data/roles";
+import { roleByKey, type RoleKey } from "@/data/roles";
+import { api, SESSION_EVENT, SESSION_KEY } from "./api";
 import { readPref, writePref } from "./prefs";
 
 /**
- * SIMULATED AUTHENTICATION — prototype only.
- * Production needs: SMS OTP provider (SH-1), server sessions in httpOnly cookies, TOTP 2FA (SH-2),
- * and role grants from the National team's user admin (NC-10). Nothing here is secure.
+ * Accounts on the TBH One API (/api/v1/auth, /api/v1/me).
+ * The sign-in token is kept in this browser (localStorage) and sent as a Bearer token; the server decides what it opens.
+ * Roles above Member need a second step: a 6-digit code emailed to the member (POST /auth/2fa/send, /auth/2fa/verify).
  */
-export type DemoUser = {
+
+/** The user as the API returns it (UserResource). */
+export type ApiUser = {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  email_verified: boolean;
+  phone: string | null;
+  phone_verified: boolean;
+  language: string;
+  country: string | null;
+  state: { slug: string; name: string } | null;
+  lga: { slug: string; name: string } | null;
+  ward: string | null;
+  first_action: "tell" | "bring" | "help" | null;
+  referral_code: string;
+  joined_at: string | null;
+  roles: string[];
+};
+
+/** The signed-in member, in the shape the website's pages use. */
+export type AccountUser = {
   id: string;
   firstName: string;
   lastName: string;
-  phone: string; // demo numbers use the reserved 0800 000 xxxx pattern, never real
   email: string;
-  state: string;
-  lga: string;
-  ward?: string;
-  street?: string;
+  emailVerified: boolean;
+  phone: string;
+  phoneVerified: boolean;
+  language: string;
   country?: string;
+  state: string;
+  stateSlug?: string;
+  lga: string;
+  lgaSlug?: string;
+  ward?: string;
+  street?: string; // not collected by the API; kept for pages that show it when present
+  firstAction?: "tell" | "bring" | "help";
+  referralCode: string;
+  joinedAt?: string;
   roles: RoleKey[];
 };
 
-export const DEMO_OTP = "123456";
-export const DEMO_PASSWORD = "demo1234";
-export const DEMO_2FA = "246810";
-
-export const demoUsers: DemoUser[] = [
-  { id: "u-ada", firstName: "Adaeze", lastName: "Okafor", phone: "08000000001", email: "member@demo.tbhone", state: "Lagos", lga: "Surulere", ward: "Ward 4", street: "Adeniran Ogunsanya Street", roles: ["member", "shopper"] },
-  { id: "u-musa", firstName: "Musa", lastName: "Garba", phone: "08000000002", email: "street@demo.tbhone", state: "Kano", lga: "Nassarawa", ward: "Gama", street: "Gama Road", roles: ["member", "street-leader", "shopper"] },
-  { id: "u-funmi", firstName: "Funmilayo", lastName: "Adeyemi", phone: "08000000003", email: "ward@demo.tbhone", state: "Lagos", lga: "Surulere", ward: "Ward 4", roles: ["member", "ward-leader", "delivery"] },
-  { id: "u-ibrahim", firstName: "Ibrahim", lastName: "Sule", phone: "08000000004", email: "state@demo.tbhone", state: "Kaduna", lga: "Kaduna North", roles: ["member", "state-coordinator"] },
-  { id: "u-chika", firstName: "Chika", lastName: "Nwosu", phone: "08000000005", email: "diaspora@demo.tbhone", state: "Anambra", lga: "Onitsha North", country: "United Kingdom", roles: ["member", "country-coordinator"] },
-  { id: "u-tobi", firstName: "Tobi", lastName: "Bello", phone: "08000000006", email: "creator@demo.tbhone", state: "Oyo", lga: "Ibadan North", roles: ["member", "creator"] },
-  { id: "u-ngozi", firstName: "Ngozi", lastName: "Eze", phone: "08000000007", email: "vendor@demo.tbhone", state: "Enugu", lga: "Enugu North", roles: ["vendor"] },
-  { id: "u-yusuf", firstName: "Yusuf", lastName: "Abdullahi", phone: "08000000008", email: "aspirant@demo.tbhone", state: "Niger", lga: "Chanchaga", roles: ["aspirant"] },
-  { id: "u-grace", firstName: "Grace", lastName: "Etim", phone: "08000000009", email: "national@demo.tbhone", state: "FCT", lga: "Abuja Municipal", roles: ["member", "national"] },
-  { id: "u-emeka", firstName: "Emeka", lastName: "Obi", phone: "08000000010", email: "finance@demo.tbhone", state: "FCT", lga: "Abuja Municipal", roles: ["finance"] },
-  { id: "u-halima", firstName: "Halima", lastName: "Bako", phone: "08000000011", email: "safeguarding@demo.tbhone", state: "FCT", lga: "Abuja Municipal", roles: ["safeguarding"] },
-  { id: "u-kemi", firstName: "Kemi", lastName: "Lawal", phone: "08000000012", email: "dpo@demo.tbhone", state: "Lagos", lga: "Ikeja", roles: ["dpo"] },
-  { id: "u-sani", firstName: "Sani", lastName: "Umar", phone: "08000000013", email: "callcentre@demo.tbhone", state: "FCT", lga: "Bwari", roles: ["call-centre"] },
-  { id: "u-bisi", firstName: "Bisi", lastName: "Afolabi", phone: "08000000014", email: "shopops@demo.tbhone", state: "Lagos", lga: "Ikeja", roles: ["shop-ops", "shopper"] },
-  { id: "u-all", firstName: "Demo", lastName: "Reviewer", phone: "08000000000", email: "reviewer@demo.tbhone", state: "FCT", lga: "Abuja Municipal", ward: "City Centre", street: "Demo Street", country: "United Kingdom", roles: ["member", "street-leader", "ward-leader", "state-coordinator", "country-coordinator", "creator", "vendor", "aspirant", "national", "finance", "safeguarding", "dpo", "call-centre", "shopper", "shop-ops", "delivery"] },
-];
-
 export type Session = { userId: string; activeRole: RoleKey; twoFactorOk: boolean; since: string };
-const KEY = "tbh-session";
-const EVT = "tbh:session";
+type Stored = { token: string; user: ApiUser; activeRole: RoleKey; twoFactorOk: boolean; since: string };
 
-export function readSession(): Session | null {
+/** Member ID as printed on the member card and sent to the CRM (same format as the API: TBH-0000123). */
+export const memberRef = (id: string | number) => `TBH-${String(id).padStart(7, "0")}`;
+
+export function toAccountUser(u: ApiUser): AccountUser {
+  const known = u.roles.filter((r): r is RoleKey => !!roleByKey(r));
+  return {
+    id: String(u.id),
+    firstName: u.first_name,
+    lastName: u.last_name,
+    email: u.email,
+    emailVerified: u.email_verified,
+    phone: u.phone ?? "",
+    phoneVerified: u.phone_verified,
+    language: u.language,
+    country: u.country && u.country !== "Nigeria" ? u.country : undefined,
+    state: u.state?.name ?? "",
+    stateSlug: u.state?.slug,
+    lga: u.lga?.name ?? "",
+    lgaSlug: u.lga?.slug,
+    ward: u.ward ?? undefined,
+    firstAction: u.first_action ?? undefined,
+    referralCode: u.referral_code,
+    joinedAt: u.joined_at ?? undefined,
+    roles: known.length ? known : ["member"],
+  };
+}
+
+/** The dashboard to open first: the first role above Member, otherwise Member. */
+export function primaryRole(roles: RoleKey[]): RoleKey {
+  return roles.find((r) => r !== "member") ?? "member";
+}
+
+function readStored(): Stored | null {
   try {
-    return JSON.parse(readPref(KEY) ?? "null");
+    const s = JSON.parse(readPref(SESSION_KEY) ?? "null");
+    return s && typeof s.token === "string" && s.user ? (s as Stored) : null;
   } catch {
     return null;
   }
 }
-function writeSession(s: Session | null) {
-  writePref(KEY, s ? JSON.stringify(s) : null);
-  window.dispatchEvent(new Event(EVT));
+function writeStored(s: Stored | null) {
+  writePref(SESSION_KEY, s ? JSON.stringify(s) : null);
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(SESSION_EVENT));
 }
-/** Members who joined through /join in this browser (prototype only). */
-const REG_KEY = "tbh-demo-registered";
-export function registeredUsers(): DemoUser[] {
-  try {
-    const v = JSON.parse(readPref(REG_KEY) ?? "[]");
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
-  }
+function startSession(token: string, user: ApiUser, twoFactorOk: boolean) {
+  const roles = toAccountUser(user).roles;
+  writeStored({ token, user, activeRole: primaryRole(roles), twoFactorOk, since: new Date().toISOString() });
 }
-/** Prototype registration: stores the new member locally and signs them in as Member. */
-export function registerDemoUser(u: Omit<DemoUser, "id" | "roles">): DemoUser {
-  const user: DemoUser = { ...u, phone: normalisePhone(u.phone), id: `u-new-${Date.now()}`, roles: ["member", "shopper"] };
-  writePref(REG_KEY, JSON.stringify([user, ...registeredUsers().filter((x) => x.phone !== user.phone)]));
-  signIn(user);
-  return user;
+
+/** The current session, or null. */
+export function readSession(): Session | null {
+  const s = readStored();
+  return s ? { userId: String(s.user.id), activeRole: s.activeRole, twoFactorOk: s.twoFactorOk, since: s.since } : null;
 }
-const allUsers = () => [...registeredUsers(), ...demoUsers];
-const normalisePhone = (v: string) => v.trim().toLowerCase().replace(/[\s-]/g, "").replace(/^\+234/, "0");
-export const userById = (id: string) => allUsers().find((u) => u.id === id);
-export const findUser = (idOrPhoneOrEmail: string) => {
-  const v = normalisePhone(idOrPhoneOrEmail);
-  return allUsers().find((u) => u.phone === v || u.email.toLowerCase() === v);
+export function currentUser(): AccountUser | null {
+  const s = readStored();
+  return s ? toAccountUser(s.user) : null;
+}
+
+type AuthResult = { token: string; user: ApiUser; two_factor_required?: boolean };
+
+/** Email + password sign-in. Returns whether the second step (emailed code) is still needed. */
+export async function login(email: string, password: string): Promise<{ user: AccountUser; twoFactorRequired: boolean }> {
+  const r = await api<AuthResult>("/auth/login", { method: "POST", body: { email, password }, token: null });
+  startSession(r.token, r.user, !r.two_factor_required);
+  return { user: toAccountUser(r.user), twoFactorRequired: !!r.two_factor_required };
+}
+
+export type RegisterPayload = {
+  first_name: string;
+  last_name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+  phone: string;
+  language: string;
+  country?: string;
+  state?: string;
+  lga?: string;
+  ward?: string;
+  first_action?: "tell" | "bring" | "help";
+  referral_code?: string;
+  adult_confirmed: boolean;
+  terms_accepted: boolean;
+  consents: { membership: boolean; sms_whatsapp: boolean; ai_calls: boolean; photos: boolean };
 };
 
-export function signIn(user: DemoUser, role?: RoleKey) {
-  const activeRole = role && user.roles.includes(role) ? role : user.roles[0];
-  writeSession({ userId: user.id, activeRole, twoFactorOk: false, since: new Date().toISOString() });
-}
-export function confirmTwoFactor() {
-  const s = readSession();
-  if (s) writeSession({ ...s, twoFactorOk: true });
-}
-export function switchRole(role: RoleKey) {
-  const s = readSession();
-  if (s) writeSession({ ...s, activeRole: role });
-}
-export function signOut() {
-  writeSession(null);
+/** Creates the account and signs the new member in. */
+export async function register(p: RegisterPayload): Promise<{ user: AccountUser; verificationEmailSent: boolean }> {
+  const r = await api<AuthResult & { verification_email_sent: boolean }>("/auth/register", { method: "POST", body: p, token: null });
+  startSession(r.token, r.user, true);
+  return { user: toAccountUser(r.user), verificationEmailSent: r.verification_email_sent };
 }
 
-/** Current session + user. `ready` is false until localStorage has been read (avoids hydration flashes). */
+/** SMS sign-in (only when the API reports sms_enabled). */
+export async function requestOtp(phone: string): Promise<{ message: string; resendIn: number }> {
+  const r = await api<{ message: string; resend_in: number }>("/auth/request-otp", { method: "POST", body: { phone, purpose: "login" }, token: null });
+  return { message: r.message, resendIn: r.resend_in };
+}
+export async function verifyOtp(phone: string, code: string): Promise<{ user: AccountUser; twoFactorRequired: boolean }> {
+  const r = await api<AuthResult>("/auth/verify-otp", { method: "POST", body: { phone, code }, token: null });
+  startSession(r.token, r.user, !r.two_factor_required);
+  return { user: toAccountUser(r.user), twoFactorRequired: !!r.two_factor_required };
+}
+
+/** Second step for roles above Member: email a code, then verify it (the server issues a new, short-lived token). */
+export async function sendTwoFactor(): Promise<string> {
+  return (await api<{ message: string }>("/auth/2fa/send", { method: "POST" })).message;
+}
+export async function verifyTwoFactor(code: string): Promise<void> {
+  const r = await api<AuthResult>("/auth/2fa/verify", { method: "POST", body: { code } });
+  const cur = readStored();
+  writeStored({ token: r.token, user: r.user, activeRole: cur?.activeRole ?? primaryRole(toAccountUser(r.user).roles), twoFactorOk: true, since: new Date().toISOString() });
+}
+
+export async function forgotPassword(email: string): Promise<string> {
+  return (await api<{ message: string }>("/auth/forgot-password", { method: "POST", body: { email }, token: null })).message;
+}
+export async function resetPassword(p: { token: string; email: string; password: string; password_confirmation: string }): Promise<string> {
+  return (await api<{ message: string }>("/auth/reset-password", { method: "POST", body: p, token: null })).message;
+}
+export async function resendVerification(): Promise<string> {
+  return (await api<{ message: string }>("/auth/email/resend", { method: "POST" })).message;
+}
+
+/** Re-reads the account from the server (roles, verification, second step). Signs out locally if the token is no longer valid. */
+export async function refreshUser(): Promise<void> {
+  const cur = readStored();
+  if (!cur) return;
+  try {
+    const r = await api<{ user: ApiUser; two_factor: { required: boolean; passed: boolean } }>("/me");
+    const roles = toAccountUser(r.user).roles;
+    const latest = readStored(); // may have changed while the request ran
+    if (!latest || latest.token !== cur.token) return;
+    writeStored({ ...latest, user: r.user, twoFactorOk: r.two_factor.passed, activeRole: roles.includes(latest.activeRole) ? latest.activeRole : primaryRole(roles) });
+  } catch {
+    // 401 already cleared the session in api(); keep the cached user on network errors
+  }
+}
+
+export function switchRole(role: RoleKey) {
+  const s = readStored();
+  if (s) writeStored({ ...s, activeRole: role });
+}
+
+/** Signs out on the server (best effort) and in this browser. */
+export async function signOut(): Promise<void> {
+  const s = readStored();
+  writeStored(null);
+  if (s) await api("/auth/logout", { method: "POST", token: s.token }).catch(() => undefined);
+}
+
+let refreshedThisPage = false;
+
+/** Current session + user. `ready` is false until storage has been read (avoids hydration flashes). Checked with the server once per page. */
 export function useSession() {
-  const [state, setState] = useState<{ ready: boolean; session: Session | null; user: DemoUser | null }>({ ready: false, session: null, user: null });
+  const [state, setState] = useState<{ ready: boolean; session: Session | null; user: AccountUser | null }>({ ready: false, session: null, user: null });
   useEffect(() => {
-    const sync = () => {
-      const s = readSession();
-      setState({ ready: true, session: s, user: s ? userById(s.userId) ?? null : null });
-    };
+    const sync = () => setState({ ready: true, session: readSession(), user: currentUser() });
     sync();
-    window.addEventListener(EVT, sync);
+    window.addEventListener(SESSION_EVENT, sync);
     window.addEventListener("storage", sync);
+    if (!refreshedThisPage && readStored()) {
+      refreshedThisPage = true;
+      void refreshUser();
+    }
     return () => {
-      window.removeEventListener(EVT, sync);
+      window.removeEventListener(SESSION_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
   }, []);
   return state;
+}
+
+/** Where to go after signing in: ?next= (same-site paths only), else the member's first dashboard. */
+export function afterSignInPath(user: AccountUser, twoFactorRequired: boolean): string {
+  const n = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("next") : null;
+  const next = n && n.startsWith("/") && !n.startsWith("//") ? n : `/dashboard/${primaryRole(user.roles)}`;
+  return twoFactorRequired ? `/login/2fa?next=${encodeURIComponent(next)}` : next;
 }

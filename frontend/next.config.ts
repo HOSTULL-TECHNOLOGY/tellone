@@ -30,8 +30,11 @@ const nextConfig: NextConfig = {
     // is rendered under /[lang], so root paths are rewritten to /en. afterFiles runs after public files and
     // app routes (images, robots.txt, sitemap.xml), so those are served as they are. Done here rather than in
     // middleware so hosts such as Netlify need no edge function.
+    // Local development against the Laravel API: API_DEV_PROXY=http://127.0.0.1:8000 forwards /api/v1/* to it
+    // (on the server the API lives at /api/ on the same domain, so production needs no proxy).
+    const devApi = process.env.API_DEV_PROXY?.replace(/\/$/, "");
     return {
-      beforeFiles: [],
+      beforeFiles: devApi ? [{ source: "/api/v1/:path*", destination: `${devApi}/v1/:path*` }] : [],
       afterFiles: [
         { source: "/", destination: "/en" },
         { source: "/:first((?!(?:en|pcm|yo|ha|ig|dashboard|api|_next)(?:/|$))[^/]+)/:rest*", destination: "/en/:first/:rest*" },

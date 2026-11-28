@@ -19,7 +19,7 @@ export const site = {
   copyrightYear: 2026,
 
   /** Public web address shown on the site, in SMS copy and on leader IDs (Careers Landing Page document). */
-  domain: "www.tbhone.com.ng",
+  domain: "tbhone.com",
   // Official channels. WhatsApp, toll-free line and social handles from the Careers Landing Page: Ward Leaders
   // (Wave 1) document; the digital lead registers each handle before launch (CAR-36). Email from the updated Careers
   // page copy; the postal address stays pending.

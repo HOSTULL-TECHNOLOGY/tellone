@@ -10,7 +10,7 @@ import { ConfirmDialog, Dialog } from "@/components/ui/Interactive";
 import { SelectField, TextArea, TextField } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { accessLog, BREACH_STEPS, breaches as seedBreaches, consentRegister, dataRequests as seedRequests, featureFlags, type Breach, type DataRequest } from "@/data/mock/backoffice";
 import { fmtDuration, shortDate, shortDateTime, stamp, useAudit, useNow, usePersisted } from "./office/common";
 
@@ -26,7 +26,7 @@ export default function DpoDashboard({ section }: { section: string }) {
   );
 }
 
-function Dpo({ section, user }: { section: string; user: DemoUser }) {
+function Dpo({ section, user }: { section: string; user: AccountUser }) {
   const me = `${user.firstName} ${user.lastName}`;
   const [audit, addAudit] = useAudit("tbh-ofc-dpo-audit");
   switch (section) {

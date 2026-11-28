@@ -10,7 +10,7 @@ import { ConfirmDialog, CopyButton, Dialog } from "@/components/ui/Interactive";
 import { CheckField, SelectField, TextArea, TextField, isNgPhone, simulate } from "@/components/ui/Form";
 import { EmptyState, Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { go } from "@/lib/navigate";
 import { readPref, writePref } from "@/lib/prefs";
 import { writeCartCoupon } from "@/lib/cart";
@@ -33,7 +33,7 @@ export default function ShopperDashboard({ section }: { section: string }) {
 }
 
 /** The signed-in user's orders, live-updated from the shared prototype order store. Seeds clearly-labelled demo orders once. */
-function useMyOrders(user: DemoUser) {
+function useMyOrders(user: AccountUser) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [ready, setReady] = useState(false);
   const refresh = useCallback(() => setOrders(ordersFor(user.id, user.phone).sort((a, b) => b.createdAt.localeCompare(a.createdAt))), [user.id, user.phone]);
@@ -75,7 +75,7 @@ function useMyOrders(user: DemoUser) {
   return { orders, ready, refresh };
 }
 
-function Shopper({ section, user }: { section: string; user: DemoUser }) {
+function Shopper({ section, user }: { section: string; user: AccountUser }) {
   const { orders, ready, refresh } = useMyOrders(user);
   if (!ready) return null;
   switch (section) {
@@ -235,7 +235,7 @@ function Orders({ orders, refresh }: { orders: Order[]; refresh: () => void }) {
 }
 
 /* ---------------------------------------------------------------- EC-7 / EC-8 Coupons */
-function Coupons({ user }: { user: DemoUser }) {
+function Coupons({ user }: { user: AccountUser }) {
   const toast = useToast();
   const key = `tbh-points-spent-${user.id}`;
   const [spent, setSpent] = useState(0);
@@ -347,7 +347,7 @@ function Qr({ code }: { code: string }) {
   }, [code]);
   return svg ? <div style={{ width: 120 }} role="img" aria-label={`QR code for ${code}`} dangerouslySetInnerHTML={{ __html: svg }} /> : <QrCode size={48} aria-hidden />;
 }
-function Offers({ user }: { user: DemoUser }) {
+function Offers({ user }: { user: AccountUser }) {
   const toast = useToast();
   const storeKey = `tbh-offer-codes-${user.id}`;
   const [codes, setCodes] = useState<Record<string, string>>({});
@@ -508,7 +508,7 @@ function Returns({ orders, refresh }: { orders: Order[]; refresh: () => void }) 
 
 /* ---------------------------------------------------------------- EC-11 Delivery details */
 type Address = { id: string; label: string; name: string; phone: string; state: string; lga: string; address: string; pickup: boolean; isDefault: boolean };
-function Addresses({ user }: { user: DemoUser }) {
+function Addresses({ user }: { user: AccountUser }) {
   const toast = useToast();
   const [list, setList] = usePersisted<Address[]>(`tbh-ofc-shopper-addresses-${user.id}`, [
     { id: "a1", label: "Home", name: `${user.firstName} ${user.lastName}`, phone: user.phone, state: user.state, lga: user.lga, address: user.street ?? "", pickup: false, isDefault: true },
@@ -625,7 +625,7 @@ function Addresses({ user }: { user: DemoUser }) {
 
 /* ---------------------------------------------------------------- SH-11 Order support */
 const ISSUES = ["Where is my order?", "Wrong or damaged item", "Payment or refund question", "Change delivery details", "Something else"];
-function Support({ user, orders }: { user: DemoUser; orders: Order[] }) {
+function Support({ user, orders }: { user: AccountUser; orders: Order[] }) {
   const toast = useToast();
   const [mine, setMine] = usePersisted<{ id: string; order: string; issue: string; at: string; status: string }[]>(`tbh-ofc-shopper-tickets-${user.id}`, []);
   const [f, setF] = useState({ order: "", issue: "", message: "" });

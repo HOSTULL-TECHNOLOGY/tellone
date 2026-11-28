@@ -9,7 +9,7 @@ import { ConfirmDialog, Dialog } from "@/components/ui/Interactive";
 import { DataTable } from "@/components/ui/DataTable";
 import { EmptyState, Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { profitShare, rfqs, sponsorships, vendorBids, vendorOffers, vendorOrders, vendorProfile, type VendorOrder } from "@/data/mock/field";
 import { AuditPanel, DemoTag, download, fmtDate, toCsv, useAudit, usePersisted } from "./field/common";
 
@@ -20,7 +20,7 @@ export default function VendorDashboard({ section }: { section: string }) {
   return <DashboardShell role="vendor" section={section}>{(user) => <Screens section={section} user={user} />}</DashboardShell>;
 }
 
-function Screens({ section, user }: { section: string; user: DemoUser }) {
+function Screens({ section, user }: { section: string; user: AccountUser }) {
   const audit = useAudit("vendor", `${user.firstName} ${user.lastName} (${vendorProfile.company})`);
   switch (section) {
     case "requests":
@@ -495,7 +495,7 @@ function Reports() {
 }
 
 /* VN-10 */
-function Conflicts({ user, log }: { user: DemoUser; log: (w: string) => void }) {
+function Conflicts({ user, log }: { user: AccountUser; log: (w: string) => void }) {
   type Dec = { has: "No" | "Yes"; detail: string; at: string; by: string };
   const [decs, setDecs] = usePersisted<Dec[]>("tbh-vn-coi", []);
   const [has, setHas] = useState<"No" | "Yes" | "">("");

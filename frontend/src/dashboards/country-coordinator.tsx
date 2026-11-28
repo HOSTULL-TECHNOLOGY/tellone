@@ -9,7 +9,7 @@ import { CopyButton } from "@/components/ui/Interactive";
 import { DataTable } from "@/components/ui/DataTable";
 import { EmptyState, Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { chapter, chapterEvents, chapterRanking, homeStates, hometownProjects, remoteTasks, skillsBank, talkingPoints } from "@/data/mock/field";
 import { AuditPanel, DemoTag, download, fmtDate, useAudit, usePersisted } from "./field/common";
 
@@ -17,7 +17,7 @@ export default function CountryCoordinatorDashboard({ section }: { section: stri
   return <DashboardShell role="country-coordinator" section={section}>{(user) => <Screens section={section} user={user} />}</DashboardShell>;
 }
 
-function Screens({ section, user }: { section: string; user: DemoUser }) {
+function Screens({ section, user }: { section: string; user: AccountUser }) {
   const audit = useAudit("country", `${user.firstName} ${user.lastName} (country coordinator)`);
   switch (section) {
     case "home-states":

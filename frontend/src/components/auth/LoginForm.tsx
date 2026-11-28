@@ -2,105 +2,61 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { KeyRound, MessageCircle, Smartphone } from "lucide-react";
+import { KeyRound, Smartphone } from "lucide-react";
 import { Tabs } from "@/components/ui/Interactive";
-import { SubmitButton, TextField, isEmail, isNgPhone, simulate } from "@/components/ui/Form";
+import { SubmitButton, TextField, isEmail } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Page";
-import { DEMO_OTP, DEMO_PASSWORD, demoUsers, findUser, signIn, type DemoUser } from "@/lib/auth";
-import { roleByKey } from "@/data/roles";
+import { afterSignInPath, login, requestOtp, verifyOtp } from "@/lib/auth";
+import { ApiError, errorMessage, publicConfig } from "@/lib/api";
 import { go } from "@/lib/navigate";
-import { site } from "@/config/site";
 
-function nextPath(user: DemoUser) {
-  const n = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("next") : null;
-  if (n && n.startsWith("/") && !n.startsWith("//")) return n;
-  return `/dashboard/${user.roles[0]}`;
-}
-
-/** SH-1 sign-in: phone + one-time SMS code; optional email + password; WhatsApp link where available. SIMULATED. */
-export function LoginForm() {
+/**
+ * SH-1 sign-in. Email + password always; "Phone & code" only while the API reports sms_enabled (GET /config), so the
+ * site never offers a sign-in method that cannot work.
+ */
+export function LoginForm({ recoverHref = "/login/recover" }: { recoverHref?: string }) {
+  const [sms, setSms] = useState(false);
+  useEffect(() => {
+    publicConfig().then((c) => setSms(!!c?.sms_enabled));
+  }, []);
   return (
     <div className="auth-card">
-      <Tabs
-        label="Sign-in method"
-        tabs={[
-          { label: "Phone & code", content: <PhoneOtp /> },
-          { label: "Email & password", content: <EmailPassword /> },
-          { label: "WhatsApp", content: <WhatsAppLink /> },
-        ]}
-      />
+      <VerifiedNotice />
+      {sms ? (
+        <Tabs
+          label="Sign-in method"
+          tabs={[
+            { label: "Email & password", content: <EmailPassword recoverHref={recoverHref} /> },
+            { label: "Phone & code", content: <PhoneOtp /> },
+          ]}
+        />
+      ) : (
+        <EmailPassword recoverHref={recoverHref} />
+      )}
     </div>
   );
 }
 
-function PhoneOtp() {
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [step, setStep] = useState<"phone" | "code">("phone");
-  const [err, setErr] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [resendIn, setResendIn] = useState(0);
-  useEffect(() => {
-    if (resendIn <= 0) return;
-    const id = window.setTimeout(() => setResendIn(resendIn - 1), 1000);
-    return () => window.clearTimeout(id);
-  }, [resendIn]);
-
-  if (step === "phone")
+/** Result of the email confirmation link (the API redirects to /login?verified=1 or ?verified=invalid). */
+function VerifiedNotice() {
+  const [v, setV] = useState<string | null>(null);
+  useEffect(() => setV(new URLSearchParams(window.location.search).get("verified")), []);
+  if (v === "1")
     return (
-      <form
-        className="form-grid"
-        noValidate
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (!isNgPhone(phone)) return setErr("Enter a Nigerian mobile number, for example 0803 123 4567.");
-          setErr("");
-          setBusy(true);
-          await simulate();
-          setBusy(false);
-          setStep("code");
-          setResendIn(30);
-        }}
-      >
-        <TextField label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" placeholder="0803 123 4567" value={phone} onChange={(e) => setPhone(e.target.value)} error={err} required hint="We'll text you a 6-digit code. Standard SMS rates may apply." />
-        <SubmitButton busy={busy}>
-          <Smartphone size={16} aria-hidden /> Send code
-        </SubmitButton>
-      </form>
-    );
-  return (
-    <form
-      className="form-grid"
-      noValidate
-      onSubmit={async (e) => {
-        e.preventDefault();
-        if (code !== DEMO_OTP) return setErr("That code doesn't match. Check the SMS and try again.");
-        const user = findUser(phone);
-        if (!user) return setErr("No account uses this number yet. Join TBH One first — it's free.");
-        setBusy(true);
-        await simulate(400);
-        signIn(user);
-        go(nextPath(user));
-      }}
-    >
-      <Notice tone="warn" title="Prototype">
-        No SMS is sent. The demo code is <strong>{DEMO_OTP}</strong>.
+      <Notice tone="ok" title="Email address confirmed">
+        Thank you. Sign in to continue.
       </Notice>
-      <TextField label={`Code sent to ${phone}`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="otp-field" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} error={err} required />
-      <div className="form-actions">
-        <SubmitButton busy={busy}>Sign in</SubmitButton>
-        <button type="button" className="btn btn-ghost" disabled={resendIn > 0} onClick={() => setResendIn(30)}>
-          {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}
-        </button>
-        <button type="button" className="linklike" onClick={() => setStep("phone")}>
-          Change number
-        </button>
-      </div>
-    </form>
-  );
+    );
+  if (v === "invalid")
+    return (
+      <Notice tone="warn" title="This confirmation link is not valid">
+        It may have expired or been used already. Sign in, then ask for a new link from your dashboard.
+      </Notice>
+    );
+  return null;
 }
 
-function EmailPassword() {
+function EmailPassword({ recoverHref }: { recoverHref: string }) {
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [errs, setErrs] = useState<{ email?: string; pw?: string; form?: string }>({});
@@ -113,18 +69,18 @@ function EmailPassword() {
         e.preventDefault();
         const next: typeof errs = {};
         if (!isEmail(email)) next.email = "Enter a valid email address.";
-        if (pw.length < 8) next.pw = "Passwords have at least 8 characters.";
+        if (!pw) next.pw = "Enter your password.";
         setErrs(next);
         if (Object.keys(next).length) return;
         setBusy(true);
-        await simulate();
-        const user = findUser(email);
-        if (!user || pw !== DEMO_PASSWORD) {
+        try {
+          const { user, twoFactorRequired } = await login(email.trim(), pw);
+          go(afterSignInPath(user, twoFactorRequired));
+        } catch (err) {
           setBusy(false);
-          return setErrs({ form: "Email or password is incorrect." });
+          const f = err instanceof ApiError ? err.fieldErrors() : {};
+          setErrs({ form: f.email ?? errorMessage(err) });
         }
-        signIn(user);
-        go(nextPath(user));
       }}
     >
       {errs.form && (
@@ -138,56 +94,87 @@ function EmailPassword() {
         <SubmitButton busy={busy}>
           <KeyRound size={16} aria-hidden /> Sign in
         </SubmitButton>
-        <Link href="/login/recover">Forgot password?</Link>
+        <Link href={recoverHref}>Forgot password?</Link>
       </div>
     </form>
   );
 }
 
-function WhatsAppLink() {
-  return (
-    <div className="form-grid">
-      <p>Get a one-tap sign-in link on WhatsApp instead of an SMS code.</p>
-      <Notice tone="info" title="Not available yet">
-        {site.contact.whatsappNumber
-          ? "WhatsApp sign-in links need the WhatsApp Business API connection."
-          : "WhatsApp sign-in opens with the official TBH One WhatsApp line at launch. Use your phone number for now."}
-      </Notice>
-      <button type="button" className="btn btn-outline" disabled>
-        <MessageCircle size={16} aria-hidden /> Send me a WhatsApp link
-      </button>
-    </div>
-  );
-}
+/** Phone + SMS code (Nigerian mobile numbers that were confirmed on an account). */
+export function PhoneOtp() {
+  const [phone, setPhone] = useState("");
+  const [code, setCode] = useState("");
+  const [step, setStep] = useState<"phone" | "code">("phone");
+  const [err, setErr] = useState("");
+  const [info, setInfo] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [resendIn, setResendIn] = useState(0);
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const id = window.setTimeout(() => setResendIn(resendIn - 1), 1000);
+    return () => window.clearTimeout(id);
+  }, [resendIn]);
 
-/** Demo account picker so reviewers can reach every dashboard. */
-export function DemoAccounts() {
+  const send = async () => {
+    setBusy(true);
+    setErr("");
+    try {
+      const r = await requestOtp(phone.trim());
+      setInfo(r.message);
+      setResendIn(r.resendIn);
+      setStep("code");
+    } catch (e) {
+      setErr(e instanceof ApiError ? (e.fieldErrors().phone ?? e.message) : errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (step === "phone")
+    return (
+      <form
+        className="form-grid"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!phone.trim()) return setErr("Enter your Nigerian mobile number, for example 0803 123 4567.");
+          void send();
+        }}
+      >
+        <TextField label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" placeholder="0803 123 4567" value={phone} onChange={(e) => setPhone(e.target.value)} error={err} required hint="Works for a Nigerian number you have confirmed on your account. Standard SMS rates may apply." />
+        <SubmitButton busy={busy}>
+          <Smartphone size={16} aria-hidden /> Send code
+        </SubmitButton>
+      </form>
+    );
   return (
-    <div className="demo-accounts">
-      <h2>Demo accounts</h2>
-      <p className="small muted">
-        Prototype only. Every account uses code <strong>{DEMO_OTP}</strong> or password <strong>{DEMO_PASSWORD}</strong>. Roles above Member ask for the authenticator code <strong>246810</strong>.
-      </p>
-      <ul role="list">
-        {demoUsers.map((u) => (
-          <li key={u.id}>
-            <button
-              type="button"
-              className="demo-acct"
-              onClick={() => {
-                signIn(u);
-                go(nextPath(u));
-              }}
-            >
-              <span className="demo-acct-name">
-                {u.firstName} {u.lastName}
-              </span>
-              <span className="demo-acct-roles">{u.roles.length > 3 ? `All ${u.roles.length} roles` : u.roles.map((r) => roleByKey(r)?.short).join(", ")}</span>
-              <span className="demo-acct-id small muted">{u.email}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <form
+      className="form-grid"
+      noValidate
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!/^\d{6}$/.test(code)) return setErr("Enter the 6-digit code from the SMS.");
+        setBusy(true);
+        try {
+          const { user, twoFactorRequired } = await verifyOtp(phone.trim(), code);
+          go(afterSignInPath(user, twoFactorRequired));
+        } catch (er) {
+          setBusy(false);
+          setErr(er instanceof ApiError ? (er.fieldErrors().code ?? er.message) : errorMessage(er));
+        }
+      }}
+    >
+      {info && <p className="small muted">{info}</p>}
+      <TextField label={`Code sent to ${phone}`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="otp-field" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} error={err} required />
+      <div className="form-actions">
+        <SubmitButton busy={busy}>Sign in</SubmitButton>
+        <button type="button" className="btn btn-ghost" disabled={resendIn > 0 || busy} onClick={() => void send()}>
+          {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}
+        </button>
+        <button type="button" className="linklike" onClick={() => setStep("phone")}>
+          Change number
+        </button>
+      </div>
+    </form>
   );
 }

@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Bell, ChevronDown, CircleHelp, LogOut, Menu, ShieldAlert, X } from "lucide-react";
 import { roleByKey, roles, type RoleKey } from "@/data/roles";
-import { confirmTwoFactor, DEMO_2FA, signOut, switchRole, useSession, type DemoUser } from "@/lib/auth";
+import { primaryRole, signOut, switchRole, useSession, type AccountUser } from "@/lib/auth";
 import { go } from "@/lib/navigate";
+import { TwoFactorForm } from "@/components/auth/VerifyForms";
 import { dashIcons } from "./icons";
 import { DisplayControls } from "@/components/chrome/DisplayPrefs";
 import { getDict } from "@/i18n";
@@ -21,9 +22,9 @@ const dash = (role: string, section = "overview") => (section === "overview" ? `
 
 /**
  * Authenticated shell. "Back to website" and "Sign out" are separate actions (master prompt §9).
- * Access is checked client-side against the demo session — production must enforce it on the server (SH-4).
+ * The checks here only decide what to show: the API enforces every role, scope and second step on the server (SH-4).
  */
-export function DashboardShell({ role, section, children }: { role: RoleKey; section: string; children: (user: DemoUser) => ReactNode }) {
+export function DashboardShell({ role, section, children }: { role: RoleKey; section: string; children: (user: AccountUser) => ReactNode }) {
   const { ready, session, user } = useSession();
   const [nav, setNav] = useState(false);
   const r = roleByKey(role)!;
@@ -51,7 +52,7 @@ export function DashboardShell({ role, section, children }: { role: RoleKey; sec
   if (!user.roles.includes(role)) {
     return (
       <Gate title="You don't have access to this dashboard" text={`Your account doesn't hold the ${r.label} role. Roles are added after vetting.`}>
-        <Link className="btn btn-primary" href={dash(user.roles[0])}>
+        <Link className="btn btn-primary" href={dash(primaryRole(user.roles))}>
           Go to my dashboard
         </Link>
         <Link className="btn btn-ghost" href="/" prefetch={false}>
@@ -143,54 +144,19 @@ function Gate({ title, text, children }: { title: string; text: string; children
   );
 }
 
+/** Second sign-in step (PRD SH-2): the emailed code. On success the session updates and the dashboard renders. */
 function TwoFactorGate({ role }: { role: string }) {
-  const [code, setCode] = useState("");
-  const [err, setErr] = useState("");
   return (
-    <Gate title="Two-factor verification" text={`${role} accounts need a second step (PRD SH-2). Enter the 6-digit code from your authenticator app.`}>
-      <form
-        className="form-grid"
-        style={{ width: "100%" }}
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (code.trim() === DEMO_2FA) confirmTwoFactor();
-          else setErr("That code is not correct. Check your authenticator app and try again.");
-        }}
-      >
-        <div className="field">
-          <label htmlFor="tfa">Authentication code</label>
-          <input id="tfa" className="input otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} aria-invalid={!!err} aria-describedby="tfa-hint tfa-err" />
-          <p id="tfa-hint" className="field-hint">
-            Demo code: <strong>{DEMO_2FA}</strong>
-          </p>
-          {err && (
-            <p id="tfa-err" className="field-error">
-              {err}
-            </p>
-          )}
-        </div>
-        <div className="form-actions">
-          <button className="btn btn-primary" type="submit">
-            Verify
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => {
-              signOut();
-              go("/login");
-            }}
-          >
-            Sign out
-          </button>
-        </div>
-      </form>
+    <Gate title="Confirm it's you" text={`The ${role} dashboard needs a second step each time you sign in.`}>
+      <div style={{ width: "100%" }}>
+        <TwoFactorForm onDone={() => undefined} />
+      </div>
     </Gate>
   );
 }
 
 /** SH-3: role switcher for accounts with more than one role. */
-function RoleSwitcher({ user, role }: { user: DemoUser; role: RoleKey }) {
+function RoleSwitcher({ user, role }: { user: AccountUser; role: RoleKey }) {
   if (user.roles.length < 2) return <p className="dash-single-role">{roleByKey(role)?.short}</p>;
   return (
     <div className="dash-switch">
@@ -279,7 +245,7 @@ function Notifications({ role }: { role: RoleKey }) {
   );
 }
 
-function AccountMenu({ user }: { user: DemoUser }) {
+function AccountMenu({ user }: { user: AccountUser }) {
   const { open, setOpen, ref } = usePopover();
   return (
     <div className="dash-pop" ref={ref}>
@@ -306,8 +272,8 @@ function AccountMenu({ user }: { user: DemoUser }) {
           <button
             type="button"
             className="btn btn-outline btn-block"
-            onClick={() => {
-              signOut();
+            onClick={async () => {
+              await signOut();
               go("/logout");
             }}
           >

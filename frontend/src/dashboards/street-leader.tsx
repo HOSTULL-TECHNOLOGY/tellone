@@ -9,7 +9,7 @@ import { CheckField, SelectField, SubmitButton, TextArea, TextField, simulate } 
 import { CopyButton, Dialog } from "@/components/ui/Interactive";
 import { EmptyState, Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { materials, rateCard, rateFor, streetBlocks, streetEarnings, streetMembers, streetTasks, trainingModules, wardMessages, wardRanking, type FieldTask } from "@/data/mock/field";
 import { DemoTag, fmtDate, usePersisted } from "./field/common";
 
@@ -62,7 +62,7 @@ function OfflineBar({ online, simOffline, setSimOffline, pending }: { online: bo
   );
 }
 
-function Screens({ section, user }: { section: string; user: DemoUser }) {
+function Screens({ section, user }: { section: string; user: AccountUser }) {
   const net = useConnectivity();
   const { queue, setQueue } = useQueue(net.online);
   const [trained, setTrained] = usePersisted<string[]>("tbh-sl-training", []);
@@ -450,7 +450,7 @@ function Earnings() {
 }
 
 /* SL-4 — first names and status only; never phone numbers */
-function MyStreet({ user }: { user: DemoUser }) {
+function MyStreet({ user }: { user: AccountUser }) {
   const houses = streetBlocks.reduce((s, b) => s + b.houses, 0);
   const visited = streetBlocks.reduce((s, b) => s + b.visited, 0);
   const newThisWeek = streetMembers.filter((m) => m.joined >= "2026-11-16").length;
@@ -564,7 +564,7 @@ function Materials() {
 }
 
 /* SL-6 */
-function Recruit({ user }: { user: DemoUser }) {
+function Recruit({ user }: { user: AccountUser }) {
   const link = `https://tbhone.example/join?ref=${user.id.replace("u-", "").toUpperCase()}&street=${encodeURIComponent(user.street ?? "")}`;
   const text = `Salam! I'm the TBH One street leader for ${user.street ?? "our street"}. Joining is free — Tell One, Bring One, Help One. Join with my link: ${link}`;
   return (
@@ -781,7 +781,7 @@ function Messages() {
 }
 
 /* SL-10 */
-function Rank({ user }: { user: DemoUser }) {
+function Rank({ user }: { user: AccountUser }) {
   const sorted = [...wardRanking].sort((a, b) => b.points - a.points);
   return (
     <Panel title={`Points and rank in ${user.ward ?? "your ward"}`} action={<DemoTag />}>

@@ -4,8 +4,8 @@ import { CPhoto } from "@/components/careers/WardLeaderInfo";
 import { localeParams } from "@/lib/meta";
 import { href } from "@/lib/i18n";
 import { localeOf, metaFor } from "@/components/participate/pageKit";
-import { PageHeader, Section } from "@/components/ui/Page";
-import { ApplyFlow } from "@/components/careers/ApplyFlow";
+import Link from "next/link";
+import { Notice, PageHeader, Section } from "@/components/ui/Page";
 import { WardLeaderInfo } from "@/components/careers/WardLeaderInfo";
 import { finalCta } from "@/data/careers";
 import { contactLine, whyRegister } from "@/data/careers";
@@ -37,20 +37,18 @@ export default async function ApplyPage({ params }: { params: Promise<{ lang: st
         }
       />
       <Section narrow id="apply-flow">
-        <ApplyFlow
-          hrefs={{
-            careers: L("/careers/ward-leaders"),
-            street: L("/street-leaders"),
-            diaspora: L("/diaspora"),
-            dashboard: L("/dashboard"),
-            boost: L("/careers/ward-leaders/apply#boost-more"),
-            events: L("/events"),
-            terms: L("/terms"),
-            privacy: L("/privacy"),
-            conduct: L("/code-of-conduct"),
-            login: L(`/login?next=${encodeURIComponent("/careers/ward-leaders/apply")}`),
-          }}
-        />
+        <Notice tone="info" title="Online applications open soon">
+          The ward leader application is being moved onto the new TBH One member platform. Until it opens, join TBH One free so
+          you are ready to apply, and read everything about the role below.
+        </Notice>
+        <div className="form-actions">
+          <Link href={L("/join")} className="btn btn-primary">
+            Join TBH One free
+          </Link>
+          <Link href={L("/careers/ward-leaders")} className="btn btn-outline">
+            Back to the ward leader page
+          </Link>
+        </div>
         <p className="small muted ap-contact">
           Need help? {contactLine.tollFree} · {contactLine.whatsapp} · {contactLine.email}
         </p>

@@ -11,7 +11,7 @@ import { SelectField, TextArea, simulate } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
 import { readPref } from "@/lib/prefs";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { contributions as seedLedger, fraudFlags, payouts as seedPayouts, reconLines as seedRecon, SECOND_REVIEWER, type Contribution, type Payout, type ReconLine } from "@/data/mock/backoffice";
 import { downloadCsv, shortDateTime, stamp, useAudit, usePersisted, type AuditEntry, nairaShort } from "./office/common";
 
@@ -57,7 +57,7 @@ export default function FinanceDashboard({ section }: { section: string }) {
   );
 }
 
-function Finance({ section, user }: { section: string; user: DemoUser }) {
+function Finance({ section, user }: { section: string; user: AccountUser }) {
   const me = `${user.firstName} ${user.lastName}`;
   const [ledger, setLedger] = usePersisted<Contribution[]>("tbh-ofc-ledger", seedLedger);
   const [web, setWeb] = useState<Contribution[]>([]);

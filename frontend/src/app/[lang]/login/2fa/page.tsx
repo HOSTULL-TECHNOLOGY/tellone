@@ -3,6 +3,7 @@ import { isLocale, type Locale } from "@/lib/i18n";
 import { localeParams, pageMeta } from "@/lib/meta";
 import { Breadcrumbs } from "@/components/ui/Page";
 import { TwoFactorForm } from "@/components/auth/VerifyForms";
+import { href } from "@/lib/i18n";
 
 export const generateStaticParams = localeParams;
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
@@ -18,8 +19,8 @@ export default async function TwoFactorPage({ params }: { params: Promise<{ lang
       <div className="container container-narrow">
         <Breadcrumbs locale={lang} items={[{ label: "Sign in", path: "/login" }, { label: "Two-factor verification" }]} />
         <h1>Two-factor verification</h1>
-        <p className="muted">Leader and staff accounts need a second step after the phone code or password.</p>
-        <TwoFactorForm />
+        <p className="muted">Leader and staff accounts need a second step after the password: a code we email to you.</p>
+        <TwoFactorForm loginHref={href(lang, "/login")} />
       </div>
     </div>
   );

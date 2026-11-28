@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { messages, WAVE } from "@/data/careers";
 import { readApplications, saveApplication, type Application } from "@/lib/wards";
-import type { DemoUser } from "@/lib/auth";
-import { Tracker } from "./ApplyFlow";
+import type { AccountUser } from "@/lib/auth";
+import { Tracker } from "./Tracker";
 import { readVision, visionTotals, levelFor } from "./VisionMeter";
 
 /**
@@ -21,7 +21,7 @@ const stageMessages = (a: Application, name: string): { at: number; text: string
   return list;
 };
 
-export function WardLeaderStatus({ user, applyHref, boostHref, trainingHref }: { user: DemoUser; applyHref: string; boostHref: string; trainingHref: string }) {
+export function WardLeaderStatus({ user, applyHref, boostHref, trainingHref }: { user: AccountUser; applyHref: string; boostHref: string; trainingHref: string }) {
   const [app, setApp] = useState<Application | null>(null);
   const [vp, setVp] = useState(0);
   useEffect(() => {

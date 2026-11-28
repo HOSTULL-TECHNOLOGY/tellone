@@ -9,7 +9,7 @@ import { ConfirmDialog, Dialog } from "@/components/ui/Interactive";
 import { DataTable } from "@/components/ui/DataTable";
 import { EmptyState, Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { materials, proofQueue, rateCard, recruitment, wardIncidents, wardStreetLeaders, wardStreets, type Proof } from "@/data/mock/field";
 import { AuditPanel, Checklist, DemoTag, ProofThumb, fmtDate, useAudit, usePersisted } from "./field/common";
 
@@ -21,7 +21,7 @@ export default function WardLeaderDashboard({ section }: { section: string }) {
   return <DashboardShell role="ward-leader" section={section}>{(user) => <Screens section={section} user={user} />}</DashboardShell>;
 }
 
-function Screens({ section, user }: { section: string; user: DemoUser }) {
+function Screens({ section, user }: { section: string; user: AccountUser }) {
   const audit = useAudit("ward", `${user.firstName} ${user.lastName} (ward leader)`);
   const ward = "Gama ward, Nassarawa LGA, Kano"; // demo ward the mock data describes
   switch (section) {

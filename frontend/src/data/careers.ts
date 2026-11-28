@@ -125,9 +125,9 @@ export const finder = {
   },
   helperTitle: `WhatsApp and phone helper (${site.contact.whatsappDisplay} · ${site.contact.tollFree})`,
   helperRows: [
-    ["A location pin", "Hi, I’m the TBH One assistant (an automated helper). Your ward is Ungwan Rimi, Kaduna North, Kaduna. It has no leader yet. Apply here: www.tbhone.com.ng/careers. Reply HELP to talk to a person."],
+    ["A location pin", "Hi, I’m the TBH One assistant (an automated helper). Your ward is Ungwan Rimi, Kaduna North, Kaduna. It has no leader yet. Apply here: tbhone.com/careers. Reply HELP to talk to a person."],
     ["The name of an area, for example “Kawo market”", "I found two possible wards: 1 Kawo, 2 Ungwan Rimi. Reply 1 or 2."],
-    ["“WARD” followed by the area (from the radio jingle)", "Thanks! Your ward is Ungwan Rimi, Kaduna North. Apply free: www.tbhone.com.ng/careers"],
+    ["“WARD” followed by the area (from the radio jingle)", "Thanks! Your ward is Ungwan Rimi, Kaduna North. Apply free: tbhone.com/careers"],
     ["Something we can’t match", `I couldn’t match that. A person from our team will message you within 1 hour. Or call ${site.contact.tollFree}, free.`],
   ] as [string, string][],
   helperNote: "When a message needs a person, the call centre agent sees what the assistant already found, so the caller never repeats themselves.",
@@ -567,22 +567,22 @@ export const flow = {
 
 /** SMS / WhatsApp messages (shown in the applicant's message timeline). `{name}`, `{ward}`, `{ref}` are filled in. */
 export const messages = {
-  nudge24h: "Hi {name}, you’re a TBH One member! Finish your ward leader application in 10 minutes: www.tbhone.com.ng/careers. 5,655 wards still need a leader. Reply STOP to opt out.",
-  nudge3d: "{name}, your ward needs a leader. Apply before it’s taken: www.tbhone.com.ng/careers",
+  nudge24h: "Hi {name}, you’re a TBH One member! Finish your ward leader application in 10 minutes: tbhone.com/careers. 5,655 wards still need a leader. Reply STOP to opt out.",
+  nudge3d: "{name}, your ward needs a leader. Apply before it’s taken: tbhone.com/careers",
   received: "Application {ref} received. The state team will review it and be in touch within 3 working days.",
   endorser: "{full} has named you to endorse his application as TBH One ward leader for {ward}. Reply YES to confirm you know him, or NO. TBH One never asks for money.",
-  approved: "Great news, {name}! You’re approved. Start your 2-hour ward leader training: www.tbhone.com.ng/training/leader",
+  approved: "Great news, {name}! You’re approved. Start your 2-hour ward leader training: tbhone.com/training/leader",
   trained: "Training done! Your leader ID is ready. Download it in the app and start recruiting street leaders.",
   taken: "Your ward already has a leader. You’re on the waiting list for a second-leader place, and first in line for street leader recruitment from 23 November.",
   notVerified: `We couldn’t verify your ID or endorsement. Please check your details and reapply, or call ${site.contact.tollFree}.`,
-  finderNotRegistered: "Your ward {ward} still needs a leader. Register free and apply: www.tbhone.com.ng/careers. Reply STOP to opt out.",
+  finderNotRegistered: "Your ward {ward} still needs a leader. Register free and apply: tbhone.com/careers. Reply STOP to opt out.",
   moved: "{name}, we’ve moved your application to Kawo ward, where you live. You don’t need to do anything. We’ll update you soon.",
-  wardFixed: "Thanks for telling us. We’ve corrected the ward information for Sabon Gari. Please check it again: www.tbhone.com.ng/careers",
+  wardFixed: "Thanks for telling us. We’ve corrected the ward information for Sabon Gari. Please check it again: tbhone.com/careers",
   followPending: "Thanks, {name}! Your Instagram follow is being checked. +10 pending points are on your Vision Meter.",
   followVerified: "+10 Vision Points! Your Instagram follow is verified. You’re a Supporter: 38 out of 100.",
   proofUnclear: "We couldn’t see your username and the Following button on X. Please upload a clearer screenshot.",
   unfollowed: "We noticed you no longer follow @tbhonenigeria on X, so 10 Vision Points were removed. Follow again to get them back.",
-  nudgeFollow: "{name}, 2 more follows make you an Advocate. Boost your application: www.tbhone.com.ng/careers",
+  nudgeFollow: "{name}, 2 more follows make you an Advocate. Boost your application: tbhone.com/careers",
 };
 
 /** Error and edge states. */

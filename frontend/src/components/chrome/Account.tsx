@@ -8,7 +8,7 @@ import { go } from "@/lib/navigate";
 import { Popover } from "./Popover";
 
 /**
- * Top-bar account control. Signed out: "Login". Signed in (simulated session in localStorage, shared with the
+ * Top-bar account control. Signed out: "Login". Signed in (session kept in this browser, shared with the
  * dashboards): the member's first name, with links to their dashboard and Sign out, on every public page.
  */
 export function AccountMenu({ loginHref, loginLabel }: { loginHref: string; loginLabel: string }) {
@@ -53,9 +53,9 @@ export function AccountMenu({ loginHref, loginLabel }: { loginHref: string; logi
               <button
                 type="button"
                 className="menu-btn"
-                onClick={() => {
-                  signOut();
+                onClick={async () => {
                   close();
+                  await signOut();
                   go("/");
                 }}
               >
@@ -91,9 +91,9 @@ export function DrawerAccount({ loginHref, loginLabel, onNavigate }: { loginHref
         <button
           type="button"
           className="drawer-linklike"
-          onClick={() => {
-            signOut();
+          onClick={async () => {
             onNavigate();
+            await signOut();
             go("/");
           }}
         >

@@ -9,7 +9,7 @@ import { ConfirmDialog } from "@/components/ui/Interactive";
 import { SelectField, TextArea, TextField, simulate } from "@/components/ui/Form";
 import { EmptyState, Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
-import type { DemoUser } from "@/lib/auth";
+import type { AccountUser } from "@/lib/auth";
 import { go } from "@/lib/navigate";
 import type { Order } from "@/lib/orders";
 import { dispatchHeld } from "@/data/shop";
@@ -27,7 +27,7 @@ export default function DeliveryDashboard({ section }: { section: string }) {
   );
 }
 
-function Delivery({ section, user }: { section: string; user: DemoUser }) {
+function Delivery({ section, user }: { section: string; user: AccountUser }) {
   const me = `${user.firstName} ${user.lastName}`;
   const { orders, ready } = useAllOrders();
   const [failures, setFailures] = usePersisted<Failure[]>("tbh-ofc-dl-failed", []);
