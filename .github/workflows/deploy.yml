@@ -1,0 +1,173 @@
+# Deploys https://tbhone.com to the DirectAdmin host over FTP. Runs on every push to main (a merged pull request) and
+# by hand from the Actions tab. Nothing happens until the FTP secrets exist (see docs/Deployment.md).
+#
+#   1. backend:  the Laravel app -> /home/<user>/tbh-api/ (never .env or storage/), entry files -> public_html/api/,
+#                then deploy/migrate.flag LAST, so the every-minute cron runs `tbh:deploy-migrate` on complete files
+#   2. frontend: the hosted static build (scripts/build-hosted.sh, all release checks) -> public_html/, never touching
+#                api/, .well-known/ or cgi-bin/; files removed from the build are deleted only if this tool uploaded them
+#   3. smoke:    the live site answers; on failure the job explains how to roll back
+#
+# Secrets (Settings -> Secrets and variables -> Actions -> Secrets): FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+# Variables (same page -> Variables, optional): FTP_PROTOCOL (ftps | ftp, default ftps), FTP_PORT (default 21),
+#   FTP_WEB_DIR (default domains/tbhone.com/public_html/), FTP_API_DIR (default tbh-api/), SITE_URL (default https://tbhone.com)
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer push waits for the running deploy instead of cancelling it halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+  FTP_PORT: ${{ vars.FTP_PORT || '21' }}
+  FTP_WEB_DIR: ${{ vars.FTP_WEB_DIR || 'domains/tbhone.com/public_html/' }}
+  FTP_API_DIR: ${{ vars.FTP_API_DIR || 'tbh-api/' }}
+  SITE_URL: ${{ vars.SITE_URL || 'https://tbhone.com' }}
+
+jobs:
+  ready:
+    name: Deploy configured?
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+    steps:
+      - id: check
+        env:
+          S: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -n "$S" ] && [ -n "$U" ] && [ -n "$P" ]; then echo "ok=true" >> "$GITHUB_OUTPUT";
+          else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::notice::Deploy skipped: add FTP_SERVER, FTP_USERNAME and FTP_PASSWORD as repository secrets (docs/Deployment.md)."; fi
+
+  backend:
+    name: Backend (API)
+    needs: ready
+    if: needs.ready.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_mysql, intl, zip
+          coverage: none
+          tools: composer:v2
+      - name: Package the app (no dev packages)
+        working-directory: backend
+        run: |
+          composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
+          mkdir -p ../dist/tbh-api ../dist/api ../dist/flag/deploy
+          rsync -a --delete \
+            --exclude '.env' --exclude '.env.*' --exclude 'storage/' --exclude 'tests/' --exclude 'public/' \
+            --exclude 'phpunit.xml' --exclude '.phpunit.cache/' --exclude 'deploy/' --exclude 'database/local.sqlite' \
+            ./ ../dist/tbh-api/
+          cp public/index.php public/.htaccess ../dist/api/
+          echo "${GITHUB_SHA}" > ../dist/flag/deploy/migrate.flag
+          test ! -e ../dist/tbh-api/.env
+      - name: Upload the app to the API folder
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ env.FTP_PROTOCOL }}
+          port: ${{ env.FTP_PORT }}
+          local-dir: dist/tbh-api/
+          server-dir: ${{ env.FTP_API_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .env
+            storage/**
+            deploy/**
+      - name: Upload the entry files to public_html/api
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ env.FTP_PROTOCOL }}
+          port: ${{ env.FTP_PORT }}
+          local-dir: dist/api/
+          server-dir: ${{ env.FTP_WEB_DIR }}api/
+      - name: Ask the cron to run the migrations (uploaded last)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ env.FTP_PROTOCOL }}
+          port: ${{ env.FTP_PORT }}
+          local-dir: dist/flag/
+          server-dir: ${{ env.FTP_API_DIR }}
+          state-name: .ftp-deploy-flag-state.json
+
+  frontend:
+    name: Frontend (website)
+    needs: [ready, backend]
+    if: needs.ready.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build (static export, .htm pages, .htaccess, release checks)
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ env.SITE_URL }}
+        run: |
+          npm ci --no-audit --no-fund
+          bash scripts/build-hosted.sh
+      - name: Upload to public_html
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ env.FTP_PROTOCOL }}
+          port: ${{ env.FTP_PORT }}
+          local-dir: frontend/out/
+          server-dir: ${{ env.FTP_WEB_DIR }}
+          exclude: |
+            api/**
+            .well-known/**
+            cgi-bin/**
+
+  smoke:
+    name: Live site checks
+    needs: [ready, frontend]
+    if: needs.ready.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: The live site answers
+        run: |
+          set -u
+          fail=0
+          get() { curl -s -o /tmp/body -w "%{http_code} %{content_type}" --retry 3 --retry-delay 10 --max-time 30 "$SITE_URL$1"; }
+          r=$(get /);                      echo "/ -> $r";               [[ $r == 200* ]] && grep -q "TBH One" /tmp/body || fail=1
+          r=$(get /about);                 echo "/about -> $r";          [[ $r == 200* ]] || fail=1
+          r=$(get /api/v1/config);         echo "/api/v1/config -> $r";  [[ $r == "200 application/json"* ]] && grep -q '"sms_enabled"' /tmp/body || fail=1
+          r=$(get /api/v1/geo/states);     echo "/api/v1/geo/states -> $r"; [[ $r == 200* ]] && grep -q '"lagos"' /tmp/body || fail=1
+          r=$(get /sitemap.xml);           echo "/sitemap.xml -> $r";    [[ $r == *xml* ]] && grep -q "<loc>$SITE_URL" /tmp/body || fail=1
+          r=$(get /no-such-page-$RANDOM);  echo "/no-such-page -> $r";   [[ $r == 404* ]] || fail=1
+          r=$(get /.ftp-deploy-sync-state.json); echo "/.ftp-deploy-sync-state.json -> $r"; [[ $r == 403* || $r == 404* ]] || fail=1
+          if [ "$fail" = 1 ]; then
+            echo "::error::Live checks failed. To roll back: re-run this workflow on the previous good commit (Actions -> Deploy -> Run workflow, or revert the merge on main). Migration results are in tbh-api/storage/logs/deploy.log."
+            exit 1
+          fi
+          echo "All live checks passed."

@@ -1,5 +1,5 @@
 # Checks every pull request and every push to main. Nothing here deploys; the deploy workflow comes separately.
-#   frontend: type-check and production build of the Next.js site
+#   frontend: type-check and the hosted build with its release checks (scripts/postbuild.mjs)
 #   backend:  PHP syntax, tests on MariaDB configured like the server (explicit_defaults_for_timestamp OFF),
 #             and a production (no-dev) install
 #   sql-lint: hand-written SQL follows the phpMyAdmin rules (see backend/database/sql/README.md)
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   frontend:
-    name: Frontend (type-check and build)
+    name: Frontend (type-check, hosted build, release checks)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -35,10 +35,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
-      - name: Production build
-        run: npm run build
-        env:
-          NEXT_TELEMETRY_DISABLED: 1
+      # The same build that is deployed: static export, .htm pages, .htaccess and the release checks
+      - name: Hosted build and release checks
+        run: bash scripts/build-hosted.sh
 
   backend:
     name: Backend (lint, tests on MariaDB, production install)

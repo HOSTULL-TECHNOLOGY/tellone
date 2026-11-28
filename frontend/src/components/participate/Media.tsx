@@ -105,7 +105,7 @@ export function SongLibrary() {
               <div>
                 <h3 lang={s.lang}>{songLabel(s)}</h3>
                 <p className="small muted">
-                  {s.langLabel} · {Math.floor(s.duration / 60)}:{String(s.duration % 60).padStart(2, "0")} · {SONG_ARTIST} · <span className="chip chip-demo">AI-assisted</span>
+                  {s.langLabel} · {Math.floor(s.duration / 60)}:{String(s.duration % 60).padStart(2, "0")} · {SONG_ARTIST} · <span className="chip">AI-assisted</span>
                 </p>
               </div>
               <a className="btn btn-sm btn-ghost" href={s.src} download={`${s.slug}.mp3`}>

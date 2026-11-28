@@ -13,7 +13,8 @@
     "qa:flows": "node scripts/qa-flows.mjs",
     "qa:dashboards": "node scripts/qa-dashboards.mjs",
     "build:preview": "bash scripts/build-preview.sh",
-    "qa:preview": "node scripts/qa-preview.mjs"
+    "qa:preview": "node scripts/qa-preview.mjs",
+    "build:hosted": "bash scripts/build-hosted.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.1.0",

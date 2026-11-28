@@ -7,3 +7,5 @@ _src/*.png
 test-results
 screenshots
 tsconfig.tsbuildinfo
+# hosted build output (scripts/build-hosted.sh)
+/out
