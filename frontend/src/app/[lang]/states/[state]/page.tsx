@@ -7,7 +7,8 @@ import { CtaBand, FactList, PageHeader, PrototypeNote, Section, Sources } from "
 import { stateBySlug, states } from "@/data/states";
 import { lgasOf } from "@/data/lgas";
 import { presenceOf } from "@/data/presence";
-import { projects } from "@/data/demo";
+import { StateProjects } from "@/components/participate/LiveProjects";
+import "@/styles/participate.css";
 import { calEvents } from "@/data/events";
 import { CONCEPT_NOTE } from "@/data/factsheet";
 import { formatDate } from "@/lib/format";
@@ -32,7 +33,6 @@ export default async function StatePage({ params }: { params: Promise<{ lang: st
   const L = (p: string) => href(lang, p);
   const p = presenceOf(s.slug);
   const lgas = lgasOf(s.slug);
-  const stateProjects = projects.filter((x) => x.state === s.name);
   const stateEvents = calEvents.filter((e) => e.state === s.name);
   return (
     <>
@@ -68,24 +68,16 @@ export default async function StatePage({ params }: { params: Promise<{ lang: st
         <PrototypeNote>Member and leader counts are demonstration figures until live records are connected.</PrototypeNote>
       </Section>
       <Section id="projects" title={`Projects in ${s.name}`} alt>
-        {stateProjects.length ? (
-          <ul className="updates" role="list">
-            {stateProjects.map((x) => (
-              <li key={x.slug}>
-                <Link href={L(`/projects/${x.slug}`)}>
-                  <strong>{x.title}</strong>
-                </Link>
-                <span className="small muted">
-                  {x.lga} · {x.category} · <span className="chip chip-demo">Demo data</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>
-            No projects are published for {s.name} yet. Ward leaders can propose one. <Link href={L("/careers/ward-leaders")}>Become a ward leader</Link>.
-          </p>
-        )}
+        <StateProjects
+          locale={lang}
+          stateSlug={s.slug}
+          stateName={s.name}
+          emptyAction={
+            <>
+              Ward leaders can propose one. <Link href={L("/careers/ward-leaders")}>Become a ward leader</Link>.
+            </>
+          }
+        />
       </Section>
       <Section id="events" title={`Events in ${s.name}`}>
         {stateEvents.length ? (

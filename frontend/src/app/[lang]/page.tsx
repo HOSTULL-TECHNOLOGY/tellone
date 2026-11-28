@@ -34,8 +34,7 @@ import { EventCalendarArt } from "@/components/home/EventCalendarArt";
 import { AppScreens, appScreensCaption } from "@/components/AppScreens";
 import { diasporaChapters } from "@/data/presence";
 import { states } from "@/data/states";
-import { ProjectCarousel } from "@/components/home/ProjectCarousel";
-import { projects as fundableProjects, STATUS_LABEL } from "@/data/projects";
+import { HomeProjects } from "@/components/participate/LiveProjects";
 import { PeopleMosaic } from "@/components/PeopleMosaic";
 import { peoplePhotos } from "@/data/photos";
 import { LiveBlock } from "@/components/home/LiveBlock";
@@ -252,23 +251,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       {/* 7 — Projects & Transparency */}
       <section className="section" aria-labelledby="proj-h">
         <div className="container">
-          <Head id="proj-h" title={t.projects.title} intro={t.projects.intro} demo={<Demo t={t} />} action={<Link href={L("/transparency")}>{t.projects.transparency}</Link>} />
-          <ProjectCarousel
-            items={fundableProjects.map((p) => ({
-              slug: p.slug,
-              title: p.title,
-              category: p.category,
-              place: `${p.lga}, ${p.state}`,
-              raised: p.raised,
-              target: p.target,
-              funders: p.funders,
-              statusLabel: STATUS_LABEL[p.status],
-              open: p.status === "open",
-              update: p.updates[0]?.text,
-            }))}
-            hrefFor={Object.fromEntries(fundableProjects.map((p) => [p.slug, L(`/projects/${p.slug}`)]))}
-            labels={{ raised: t.projects.raised, target: t.projects.target, funders: t.projects.funders, view: t.projects.view, fund: t.projects.fund, prev: "Previous projects", next: "More projects", region: t.projects.title }}
-          />
+          <Head id="proj-h" title={t.projects.title} intro={t.projects.intro} action={<Link href={L("/transparency")}>{t.projects.transparency}</Link>} />
+          <HomeProjects locale={locale} labels={{ raised: t.projects.raised, target: t.projects.target, funders: t.projects.funders, view: t.projects.view, fund: t.projects.fund, prev: "Previous projects", next: "More projects", region: t.projects.title }} />
         </div>
       </section>
 

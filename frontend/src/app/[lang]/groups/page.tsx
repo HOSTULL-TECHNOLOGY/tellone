@@ -1,19 +1,16 @@
 import "@/styles/participate.css";
 import Link from "next/link";
-import { Users } from "lucide-react";
 import { localeParams } from "@/lib/meta";
 import { href } from "@/lib/i18n";
 import { localeOf, metaFor } from "@/components/participate/pageKit";
-import { Faq, PageHeader, PrototypeNote, Section } from "@/components/ui/Page";
-import { ApplyForm } from "@/components/participate/ApplyForm";
-import { JoinToggle } from "@/components/participate/Toggles";
-import { groups } from "@/data/opportunities";
+import { Faq, Notice, PageHeader, Section } from "@/components/ui/Page";
+import { VolunteerForm } from "@/components/participate/VolunteerForm";
 
 export const generateStaticParams = localeParams;
 export const generateMetadata = metaFor(
   "/groups",
-  "Volunteer and support groups — find your people in TBH One",
-  "Join TBH One volunteer and support groups for youth, women, traders, drivers, professionals, faith communities, disability inclusion and creatives, or propose a new group.",
+  "Volunteer with TBH One — offer your time and skills",
+  "Volunteer with TBH One: voter education, events, media, technology, translation, member support and community projects, in person or online, in your state.",
 );
 
 export default async function GroupsPage({ params }: { params: Promise<{ lang: string }> }) {
@@ -23,61 +20,36 @@ export default async function GroupsPage({ params }: { params: Promise<{ lang: s
     <>
       <PageHeader
         locale={locale}
-        crumbs={[{ label: "Get Involved" }, { label: "Groups" }]}
-        title="Volunteer and support groups"
-        answer="Groups bring together members who share a trade, a background or a skill, so they can organise in the places they already gather: markets, motor parks, campuses, offices and places of worship. Join as many groups as you like; each one saves to your account and you'll get its updates. Groups are open to every member and follow the same Code of Conduct."
+        crumbs={[{ label: "Get Involved" }, { label: "Volunteer" }]}
+        title="Volunteer with TBH One"
+        answer="Give a few hours a week, or a full day when it counts: voter education and Tell One conversations, events, media, technology, translation, member support or community projects, in person or online. Tell us how you would like to help and the TBH One team will contact you. You do not need an account to volunteer, and volunteering is open to everyone aged 18 or over."
       />
-      <Section title="Open groups" intro="Tap Join to add a group to your account. You can leave at any time.">
-        <span className="chip chip-demo">Demo data</span>
-        <ul className="rowlist" role="list" style={{ marginTop: "var(--s3)" }}>
-          {groups.map((g) => (
-            <li key={g.id}>
-              <div>
-                <strong>
-                  <Users size={16} aria-hidden style={{ display: "inline", verticalAlign: "-3px" }} /> {g.name}
-                </strong>{" "}
-                <span className="badge badge-muted">{g.kind}</span>
-                <p className="small muted">{g.text}</p>
-              </div>
-              <JoinToggle id={g.id} label={g.name} storeKey="tbh-groups" />
-            </li>
-          ))}
-        </ul>
-      </Section>
-      <Section alt title="Propose a new group">
+      <Section title="Volunteer form">
         <div className="split">
-          <ApplyForm
-            kind="group-proposal"
-            refPrefix="GRP"
-            submitLabel="Propose group"
-            successTitle="Group proposal received"
-            successText="The volunteer desk reviews proposals weekly and will contact you about next steps."
-            fields={[
-              { name: "name", label: "Your full name", type: "text", required: true },
-              { name: "phone", label: "Mobile number", type: "tel", required: true },
-              { name: "group", label: "Proposed group name", type: "text", required: true },
-              { name: "kind", label: "Type", type: "select", options: ["Volunteer", "Support"], required: true },
-              { name: "purpose", label: "Who is it for and what will it do?", type: "textarea", required: true },
-            ]}
-          />
-          <div className="card">
-            <h3>Want a bigger role?</h3>
-            <p className="muted">Groups are a great start. When you are ready, lead your street or ward.</p>
-            <Link href={L("/street-leaders")} className="btn btn-sm btn-ghost">
-              Street leaders
-            </Link>{" "}
-            <Link href={L("/careers/ward-leaders")} className="btn btn-sm btn-ghost">
-              Ward leaders
-            </Link>
+          <VolunteerForm privacyHref={L("/privacy")} />
+          <div className="stack-lg">
+            <div className="card">
+              <h3>Want a bigger role?</h3>
+              <p className="muted">When you are ready, lead your street or ward, or apply for a role from your member dashboard.</p>
+              <Link href={L("/street-leaders")} className="btn btn-sm btn-ghost">
+                Street leaders
+              </Link>{" "}
+              <Link href={L("/careers/ward-leaders")} className="btn btn-sm btn-ghost">
+                Ward leaders
+              </Link>
+            </div>
+            <Notice title="Volunteer and support groups are coming">
+              Groups for traders, drivers, students, professionals, faith communities and more will open on the member platform. Volunteers will be invited to join the groups near them.
+            </Notice>
           </div>
         </div>
-        <PrototypeNote>Group memberships are saved in this browser only in the prototype.</PrototypeNote>
       </Section>
-      <Section narrow>
+      <Section alt narrow>
         <Faq
           items={[
-            { q: "Are groups linked to a party?", a: "Groups are part of TBH One, a movement supporting Peter Obi, Rabiu Musa Kwankwaso and the NDC. Faith and professional groups focus on respectful voter education and skills, not pressure." },
-            { q: "Can I run a group in my state?", a: "Yes. State chapters of each group are set up with the state coordinator once enough members join." },
+            { q: "Do I need to be a member to volunteer?", a: "No. Anyone aged 18 or over can volunteer. If you are a member, sign in first and your details are filled in for you." },
+            { q: "What happens to my details?", a: "TBH One keeps them to contact you about volunteering. They are not shared with any other organisation. Members can download or delete their data from the member dashboard at any time." },
+            { q: "Are volunteers paid?", a: "Volunteering is unpaid. Paid and project-based roles are listed on the Jobs page, and leaders are paid only for verified work at a published rate." },
           ]}
         />
       </Section>

@@ -3,11 +3,8 @@ import Link from "next/link";
 import { localeParams } from "@/lib/meta";
 import { href } from "@/lib/i18n";
 import { localeOf, metaFor } from "@/components/participate/pageKit";
-import { CtaBand, FactList, Faq, PageHeader, Section, Sources } from "@/components/ui/Page";
-import { ProjectsBrowser } from "@/components/participate/ProjectsBrowser";
-import { projects } from "@/data/projects";
-import { formatNaira } from "@/lib/format";
-import { DEMO_MODE } from "@/config/site";
+import { CtaBand, Faq, PageHeader, Section, Sources } from "@/components/ui/Page";
+import { ProjectsFacts, ProjectsLive } from "@/components/participate/LiveProjects";
 
 export const generateStaticParams = localeParams;
 export const generateMetadata = metaFor(
@@ -19,8 +16,6 @@ export const generateMetadata = metaFor(
 export default async function ProjectsPage({ params }: { params: Promise<{ lang: string }> }) {
   const locale = await localeOf(params);
   const L = (p: string) => href(locale, p);
-  const raised = projects.reduce((n, p) => n + p.raised, 0);
-  const open = projects.filter((p) => p.status === "open").length;
   return (
     <>
       <PageHeader
@@ -29,19 +24,10 @@ export default async function ProjectsPage({ params }: { params: Promise<{ lang:
         title="Fund a TBH One project"
         kicker="Instead of dues, members fund what they can see."
         answer="TBH One publishes every funding need as a project with a cost, a target and progress updates — fliers for one street, a radio advert in one city, a community borehole repair. You choose what to fund. Each project shows money raised, money spent and proof of delivery, and a monthly spend summary is published on the Transparency page. Every contribution is recorded against a named contributor."
-        aside={
-          <FactList
-            cols={1}
-            items={[
-              { label: `Projects open for funding${DEMO_MODE ? " (demo)" : ""}`, value: open },
-              { label: `Raised across all projects${DEMO_MODE ? " (demo)" : ""}`, value: formatNaira(raised) },
-              { label: "Minimum contribution", value: "₦500" },
-            ]}
-          />
-        }
+        aside={<ProjectsFacts />}
       />
-      <Section title="All projects" intro="Filter by state, category or status. Demo projects are shown until the National team publishes the first real ones." action={DEMO_MODE ? <span className="chip chip-demo">Demo data</span> : undefined}>
-        <ProjectsBrowser items={projects} locale={locale} />
+      <Section title="All projects" intro="Every published project, with its target, the money raised and its updates. Filter by state or category.">
+        <ProjectsLive locale={locale} />
       </Section>
       <Section alt title="How project funding works">
         <ol className="steps">

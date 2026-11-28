@@ -1,37 +1,32 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { demoStats, type LiveStats } from "./stats";
-import { DEMO_MODE } from "@/config/site";
+import type { LiveStats } from "./stats";
+import { api } from "./api";
 
 // One shared poller for the ticker, the home page block and the footer band.
 let current: LiveStats | null = null;
 let timer: number | null = null;
 const subs = new Set<(s: LiveStats | null) => void>();
 
+/** WEB-2: the real member count from the API (GET /stats/members, cached by the server for 60 seconds). */
 async function load() {
-  if (DEMO_MODE) {
-    // Prototype: same demo generator as /api/stats, computed in the browser so the offline export works.
-    current = demoStats();
-    subs.forEach((f) => f(current));
-    return;
-  }
   try {
-    const res = await fetch("/api/stats", { cache: "no-store" });
-    current = res.ok ? ((await res.json()) as LiveStats) : null;
+    const r = await api<{ total: number; joined_today: number; updated_at: string }>("/stats/members", { token: null });
+    current = { members: r.total, joinedToday: r.joined_today, raisedNaira: 0, recent: [], updatedAt: r.updated_at, demo: false };
   } catch {
-    // keep the last good value when offline
+    // keep the last good value (offline, or the API is briefly unavailable)
   }
   subs.forEach((f) => f(current));
 }
 
-/** Refreshes every 60 seconds (WEB-2). Returns null until data arrives or if live data is not connected. */
+/** Refreshes every 60 seconds (WEB-2). Returns null until data arrives or if the API cannot be reached. */
 export function useLiveStats(): LiveStats | null {
   const [s, setS] = useState<LiveStats | null>(current);
   useEffect(() => {
     subs.add(setS);
     if (timer === null) {
-      load();
+      void load();
       timer = window.setInterval(load, 60_000);
     } else setS(current);
     return () => {

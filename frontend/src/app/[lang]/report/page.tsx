@@ -1,7 +1,7 @@
 import "@/styles/participate.css";
 import { localeParams } from "@/lib/meta";
 import { localeOf, metaFor } from "@/components/participate/pageKit";
-import { Faq, Notice, PageHeader, PrototypeNote, Section } from "@/components/ui/Page";
+import { Faq, Notice, PageHeader, Section } from "@/components/ui/Page";
 import { ReportForm } from "@/components/participate/Support";
 
 export const generateStaticParams = localeParams;
@@ -28,7 +28,6 @@ export default async function ReportPage({ params }: { params: Promise<{ lang: s
             <Notice title="Crisis support">
               If you have experienced sexual or gender-based violence, you can get free, confidential help from a sexual assault referral centre in your state. You choose what happens next; we won&apos;t share your report without your consent unless someone is at immediate risk.
             </Notice>
-            <PrototypeNote>Reports are stored in this browser only in the prototype. No report is sent anywhere.</PrototypeNote>
           </div>
         </div>
       </Section>

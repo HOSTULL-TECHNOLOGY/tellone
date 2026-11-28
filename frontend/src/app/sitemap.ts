@@ -6,7 +6,6 @@ import { answers } from "@/data/answers";
 import { factChecks } from "@/data/factchecks";
 import { newsArticles, authors } from "@/data/news";
 import { states } from "@/data/states";
-import { projects } from "@/data/demo";
 import { calEvents } from "@/data/events";
 import { jobs } from "@/data/opportunities";
 import { products } from "@/data/shop";
@@ -34,7 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   newsArticles.forEach((n) => paths.add(`/news/${n.slug}`));
   authors.forEach((a) => paths.add(`/news/author/${a.slug}`));
   states.forEach((s) => paths.add(`/states/${s.slug}`));
-  projects.forEach((p) => paths.add(`/projects/${p.slug}`));
+  // Projects are published after the site is built (loaded from the API on /projects), so none are listed here.
   calEvents.forEach((e) => paths.add(`/events/${e.slug}`));
   jobs.forEach((j) => paths.add(`/jobs/${j.slug}`));
   products.forEach((p) => paths.add(`/shop/p/${p.slug}`));
