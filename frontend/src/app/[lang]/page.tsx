@@ -9,6 +9,7 @@ import "@/styles/home.css";
 import "@/styles/careers.css";
 import { getDict } from "@/i18n";
 import { href, isLocale, type Locale } from "@/lib/i18n";
+import { pageMeta } from "@/lib/meta";
 import { site, socialLabels } from "@/config/site";
 import { timeline, timelineSources } from "@/data/timeline";
 
@@ -25,6 +26,14 @@ import { StoreBadges } from "@/components/ui/StoreBadges";
 import { JsonLd, organizationLd, websiteLd } from "@/lib/seo";
 
 export const revalidate = 300;
+
+/** Home: canonical and hreflang alternates like every other page; the full title, without the "| TBH One" suffix. */
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const t = getDict(lang);
+  return { ...pageMeta(lang, "/", t.meta.homeTitle, t.meta.homeDescription), title: { absolute: t.meta.homeTitle } };
+}
 
 function Head({ id, title, intro, action }: { id: string; title: string; intro?: string; action?: React.ReactNode }) {
   return (

@@ -1,0 +1,3 @@
+# Deploy flags (migrate.flag / migrate.blocked) are written here by the deploy and the cron. Not committed.
+*
+!.gitignore
