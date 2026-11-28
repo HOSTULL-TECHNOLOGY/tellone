@@ -1,11 +1,15 @@
 # Deploys https://tbhone.com to the DirectAdmin host over FTP. Runs on every push to main (a merged pull request) and
 # by hand from the Actions tab. Nothing happens until the FTP secrets exist (see docs/Deployment.md).
 #
-#   1. backend:  the Laravel app -> /home/<user>/tbh-api/ (never .env or storage/), entry files -> public_html/api/,
-#                then deploy/migrate.flag LAST, so the every-minute cron runs `tbh:deploy-migrate` on complete files
-#   2. frontend: the hosted static build (scripts/build-hosted.sh, all release checks) -> public_html/, never touching
-#                api/, .well-known/ or cgi-bin/; files removed from the build are deleted only if this tool uploaded them
-#   3. smoke:    the live site answers; on failure the job explains how to roll back
+# The host drops FTP sessions after about 30 minutes, so the site's ~10,000 files are never uploaded one by one:
+#   1. release: builds the API (production packages) and the static website (all release checks), packs each into one
+#      archive with a list of its files, and uploads a handful of files to tbh-api/deploy/ over FTPS, each under a
+#      temporary name and renamed when complete. release.json (the commit and both checksums) goes LAST.
+#   2. on the server, the every-minute cron runs `tbh:deploy-unpack`: it checks the checksums, unpacks the API into
+#      tbh-api/ (never .env, storage/ or deploy/) and the website into public_html/ (never api/, .well-known/ or
+#      cgi-bin/), removes files the previous release installed and this one dropped, then queues the migrations for
+#      `tbh:deploy-migrate` (backup first; destructive migrations are refused). Log: tbh-api/storage/logs/deploy.log
+#   3. smoke: waits until https://tbhone.com/version.txt shows this commit, then checks the live site.
 #
 # Secrets (Settings -> Secrets and variables -> Actions -> Secrets): FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
 # Variables (same page -> Variables, optional): FTP_PROTOCOL (ftps | ftp, default ftps), FTP_PORT (default 21),
@@ -48,12 +52,12 @@ jobs:
           if [ -n "$S" ] && [ -n "$U" ] && [ -n "$P" ]; then echo "ok=true" >> "$GITHUB_OUTPUT";
           else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::notice::Deploy skipped: add FTP_SERVER, FTP_USERNAME and FTP_PASSWORD as repository secrets (docs/Deployment.md)."; fi
 
-  backend:
-    name: Backend (API)
+  release:
+    name: Build and upload the release
     needs: ready
     if: needs.ready.outputs.ok == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -62,101 +66,110 @@ jobs:
           extensions: mbstring, pdo_mysql, intl, zip
           coverage: none
           tools: composer:v2
-      - name: Package the app (no dev packages)
-        working-directory: backend
-        run: |
-          composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
-          mkdir -p ../dist/tbh-api ../dist/api ../dist/flag/deploy
-          rsync -a --delete \
-            --exclude '.env' --exclude '.env.*' --exclude 'storage/' --exclude 'tests/' --exclude 'public/' \
-            --exclude 'phpunit.xml' --exclude '.phpunit.cache/' --exclude 'deploy/' --exclude 'database/local.sqlite' \
-            ./ ../dist/tbh-api/
-          cp public/index.php public/.htaccess ../dist/api/
-          echo "${GITHUB_SHA}" > ../dist/flag/deploy/migrate.flag
-          test ! -e ../dist/tbh-api/.env
-      - name: Upload the app to the API folder
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ env.FTP_PROTOCOL }}
-          port: ${{ env.FTP_PORT }}
-          local-dir: dist/tbh-api/
-          server-dir: ${{ env.FTP_API_DIR }}
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .env
-            storage/**
-            deploy/**
-      - name: Upload the entry files to public_html/api
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ env.FTP_PROTOCOL }}
-          port: ${{ env.FTP_PORT }}
-          local-dir: dist/api/
-          server-dir: ${{ env.FTP_WEB_DIR }}api/
-      - name: Ask the cron to run the migrations (uploaded last)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ env.FTP_PROTOCOL }}
-          port: ${{ env.FTP_PORT }}
-          local-dir: dist/flag/
-          server-dir: ${{ env.FTP_API_DIR }}
-          state-name: .ftp-deploy-flag-state.json
-
-  frontend:
-    name: Frontend (website)
-    needs: [ready, backend]
-    if: needs.ready.outputs.ok == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Build (static export, .htm pages, .htaccess, release checks)
+
+      - name: Package the API (no dev packages)
+        working-directory: backend
+        run: |
+          composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
+          mkdir -p ../dist/tbh-api
+          rsync -a --delete \
+            --exclude '.env' --exclude '.env.*' --exclude 'storage/' --exclude 'tests/' --exclude 'public/' \
+            --exclude 'phpunit.xml' --exclude '.phpunit.cache/' --exclude 'deploy/' --exclude 'database/local.sqlite' \
+            --exclude '.git*' \
+            ./ ../dist/tbh-api/
+          test ! -e ../dist/tbh-api/.env
+
+      - name: Build the website (static export, .htm pages, .htaccess, release checks)
         working-directory: frontend
         env:
           NEXT_PUBLIC_SITE_URL: ${{ env.SITE_URL }}
         run: |
           npm ci --no-audit --no-fund
           bash scripts/build-hosted.sh
-      - name: Upload to public_html
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ env.FTP_PROTOCOL }}
-          port: ${{ env.FTP_PORT }}
-          local-dir: frontend/out/
-          server-dir: ${{ env.FTP_WEB_DIR }}
-          exclude: |
-            api/**
-            .well-known/**
-            cgi-bin/**
+
+      - name: Pack the release
+        run: |
+          set -euo pipefail
+          U="$GITHUB_WORKSPACE/dist/upload"; mkdir -p "$U"
+          # Archive members come from the same list the server keeps: plain relative paths, files only (no "./", no
+          # directory entries), so PHP's PharData can unpack them and the next release knows what this one installed.
+          pack() { # pack <folder> <name>
+            (cd "$1" && find . -type f | sed 's|^\./||' | LC_ALL=C sort > "$U/$2-files.txt" \
+              && tar -czf "$U/$2.tar.gz" --no-recursion --verbatim-files-from -T "$U/$2-files.txt")
+            echo "$2: $(wc -l < "$U/$2-files.txt") files, $(du -h "$U/$2.tar.gz" | cut -f1)"
+          }
+          pack dist/tbh-api api
+          pack frontend/out site
+          # Never ship secrets, server data or the API's web folder (the server refuses these too)
+          if grep -E '^(\.env|storage/|deploy/)' "$U/api-files.txt"; then echo "::error::API package contains protected paths"; exit 1; fi
+          if grep -E '^(api|\.well-known|cgi-bin)/' "$U/site-files.txt"; then echo "::error::Website contains protected paths"; exit 1; fi
+          grep -qx 'artisan' "$U/api-files.txt"
+          grep -qx 'index.htm' "$U/site-files.txt"
+          grep -qx "$GITHUB_SHA" frontend/out/version.txt
+          printf '{"commit":"%s","api_sha256":"%s","site_sha256":"%s"}\n' "$GITHUB_SHA" \
+            "$(sha256sum "$U/api.tar.gz" | cut -d' ' -f1)" "$(sha256sum "$U/site.tar.gz" | cut -d' ' -f1)" > "$U/release.json"
+          cat "$U/release.json"
+
+      - name: Upload (archives first, release.json last)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          TLS=(--ssl-reqd)
+          if [ "$FTP_PROTOCOL" = "ftp" ]; then TLS=(); echo "::warning::FTP_PROTOCOL=ftp: the upload is not encrypted"; fi
+          # put <local file> <remote folder/>: one file per connection, uploaded as <name>.part and renamed when
+          # complete, so the server never sees half a file. Retries resend the whole file.
+          put() {
+            local name; name=$(basename "$1")
+            echo "-> $2$name ($(du -h "$1" | cut -f1))"
+            curl --fail --silent --show-error "${TLS[@]}" --ftp-create-dirs \
+              --retry 5 --retry-delay 20 --retry-all-errors --connect-timeout 30 --speed-limit 1024 --speed-time 120 \
+              --user "$FTP_USERNAME:$FTP_PASSWORD" -T "$1" \
+              -Q "-*DELE $name" -Q "-RNFR $name.part" -Q "-RNTO $name" \
+              "ftp://$FTP_SERVER:$FTP_PORT/$2$name.part"
+          }
+          U=dist/upload
+          API="${FTP_API_DIR%/}/"; WEB="${FTP_WEB_DIR%/}/"
+          put "$U/api-files.txt"  "${API}deploy/"
+          put "$U/api.tar.gz"     "${API}deploy/"
+          put "$U/site-files.txt" "${API}deploy/"
+          put "$U/site.tar.gz"    "${API}deploy/"
+          # The API's entry files in public_html/api/ (outside both archives)
+          put backend/public/index.php "${WEB}api/"
+          put backend/public/.htaccess "${WEB}api/"
+          # The installer itself and its schedule, so the cron can always unpack this release (also in the archive)
+          put backend/app/Console/Commands/DeployUnpackCommand.php "${API}app/Console/Commands/"
+          put backend/routes/console.php "${API}routes/"
+          put "$U/release.json" "${API}deploy/"
+          echo "Uploaded. The server installs the release within a minute or two (tbh:deploy-unpack)."
 
   smoke:
     name: Live site checks
-    needs: [ready, frontend]
+    needs: [ready, release]
     if: needs.ready.outputs.ok == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
+      - name: Wait until the server has installed this commit
+        run: |
+          for i in $(seq 1 60); do
+            v=$(curl -fsS --max-time 20 "$SITE_URL/version.txt?t=$(date +%s)" 2>/dev/null | tr -d '\r\n' || true)
+            if [ "$v" = "$GITHUB_SHA" ]; then echo "Installed (after about $((i * 15)) seconds)."; exit 0; fi
+            sleep 15
+          done
+          echo "::error::The server has not installed $GITHUB_SHA after 15 minutes. Check that the every-minute cron job runs (DirectAdmin -> Cron Jobs) and read tbh-api/storage/logs/deploy.log in File Manager. A refused or failed release is parked as tbh-api/deploy/release.failed."
+          exit 1
       - name: The live site answers
         run: |
           set -u
+          sleep 60 # let tbh:deploy-migrate run in the next minute
           fail=0
           get() { curl -s -o /tmp/body -w "%{http_code} %{content_type}" --retry 3 --retry-delay 10 --max-time 30 "$SITE_URL$1"; }
           r=$(get /);                      echo "/ -> $r";               [[ $r == 200* ]] && grep -q "TBH One" /tmp/body || fail=1
@@ -165,9 +178,9 @@ jobs:
           r=$(get /api/v1/geo/states);     echo "/api/v1/geo/states -> $r"; [[ $r == 200* ]] && grep -q '"lagos"' /tmp/body || fail=1
           r=$(get /sitemap.xml);           echo "/sitemap.xml -> $r";    [[ $r == *xml* ]] && grep -q "<loc>$SITE_URL" /tmp/body || fail=1
           r=$(get /no-such-page-$RANDOM);  echo "/no-such-page -> $r";   [[ $r == 404* ]] || fail=1
-          r=$(get /.ftp-deploy-sync-state.json); echo "/.ftp-deploy-sync-state.json -> $r"; [[ $r == 403* || $r == 404* ]] || fail=1
+          r=$(get /.htaccess);             echo "/.htaccess -> $r";      [[ $r == 403* || $r == 404* ]] || fail=1
           if [ "$fail" = 1 ]; then
-            echo "::error::Live checks failed. To roll back: re-run this workflow on the previous good commit (Actions -> Deploy -> Run workflow, or revert the merge on main). Migration results are in tbh-api/storage/logs/deploy.log."
+            echo "::error::Live checks failed. To roll back: revert the merge on main (the deploy then installs the previous version). Install and migration results are in tbh-api/storage/logs/deploy.log."
             exit 1
           fi
           echo "All live checks passed."

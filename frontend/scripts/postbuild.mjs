@@ -135,6 +135,10 @@ ErrorDocument 404 /404.htm
 `,
 );
 
+// The commit this build came from: the deploy's live checks wait until the server shows it (no cache, see .htaccess)
+const VERSION = (process.env.GITHUB_SHA || "local").trim();
+writeFileSync(join(OUT, "version.txt"), `${VERSION}\n`);
+
 // 4. Release checks
 const files = walk(OUT).map(rel);
 const fileSet = new Set(files);
@@ -158,6 +162,7 @@ check("no api/ folder in the upload (the Laravel API's folder must not be overwr
 check("robots.txt points to the live sitemap", fileSet.has("robots.txt") && read("robots.txt").includes(`${SITE}/sitemap.xml`));
 check("sitemap.xml uses the live address", fileSet.has("sitemap.xml") && read("sitemap.xml").includes(`<loc>${SITE}`) && !read("sitemap.xml").includes("localhost"));
 check("llms.txt present", fileSet.has("llms.txt"));
+check("version.txt names the commit", fileSet.has("version.txt") && read("version.txt").trim() === VERSION, VERSION);
 const home = read("index.htm");
 check("home canonical link is the live address", home.includes(`rel="canonical" href="${SITE}"`) || home.includes(`rel="canonical" href="${SITE}/"`));
 check("no localhost addresses in the home page", !home.includes("localhost:3000"));
