@@ -137,6 +137,21 @@ jobs:
           }
           U=dist/upload
           API="${FTP_API_DIR%/}/"; WEB="${FTP_WEB_DIR%/}/"
+
+          # Preflight: the FTP account must open in the account's home (/home/<user>), where both tbh-api/ and
+          # domains/ live. An account that opens in public_html would put the app and archives on the public website.
+          ls_ftp() { curl --fail --silent --show-error "${TLS[@]}" --connect-timeout 30 --retry 3 --retry-delay 10 \
+                       --user "$FTP_USERNAME:$FTP_PASSWORD" --list-only "ftp://$FTP_SERVER:$FTP_PORT/$1" | tr -d '\r'; }
+          top=$(ls_ftp "")
+          app=$(ls_ftp "$API" || true)
+          web=$(ls_ftp "$WEB" || true)
+          echo "FTP home contains: $(echo "$top" | grep -v '^\.' | sort | tr '\n' ' ')"
+          if ! grep -qx "${API%/}" <<<"$top" || ! grep -qx 'domains' <<<"$top" || grep -qx 'api' <<<"$top" \
+             || ! grep -qx 'storage' <<<"$app" || ! grep -qx 'artisan' <<<"$app" || ! grep -qx 'api' <<<"$web"; then
+            echo "::error::The FTP account does not open in the account home (it must contain ${API%/}/ with storage/ and artisan, and domains/; it must not be the website folder). In DirectAdmin -> FTP Management, set this account's directory to 'User' (/home/<user>). Nothing was uploaded."
+            exit 1
+          fi
+
           put "$U/api-files.txt"  "${API}deploy/"
           put "$U/api.tar.gz"     "${API}deploy/"
           put "$U/site-files.txt" "${API}deploy/"
@@ -179,6 +194,7 @@ jobs:
           r=$(get /sitemap.xml);           echo "/sitemap.xml -> $r";    [[ $r == *xml* ]] && grep -q "<loc>$SITE_URL" /tmp/body || fail=1
           r=$(get /no-such-page-$RANDOM);  echo "/no-such-page -> $r";   [[ $r == 404* ]] || fail=1
           r=$(get /.htaccess);             echo "/.htaccess -> $r";      [[ $r == 403* || $r == 404* ]] || fail=1
+          r=$(get /tbh-api/composer.json); echo "/tbh-api/composer.json -> $r (the app must not be on the website)"; [[ $r == 403* || $r == 404* ]] || fail=1
           if [ "$fail" = 1 ]; then
             echo "::error::Live checks failed. To roll back: revert the merge on main (the deploy then installs the previous version). Install and migration results are in tbh-api/storage/logs/deploy.log."
             exit 1
