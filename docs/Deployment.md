@@ -36,25 +36,45 @@ Until the three secrets exist, the Deploy workflow runs but skips itself with a 
 
 ## What one deploy does
 
-1. **Backend:** installs production packages, uploads the app to `tbh-api/`, the two entry files to `public_html/api/`,
-   and **last** a file `tbh-api/deploy/migrate.flag` (so the cron never migrates half-uploaded code).
-2. **Migrations:** within a minute the cron runs `php artisan tbh:deploy-migrate`, which
+The host closes an FTP session after about 30 minutes, which is not enough to upload the website's ~10,000 files one
+by one. So the deploy uploads a handful of files and the server unpacks them itself:
+
+1. **Build and upload** (GitHub Actions, about 10 minutes):
+   - builds the API with production packages only, and the static site (`frontend/scripts/build-hosted.sh`: English at
+     the root, every page as `.htm` because the host's LiteSpeed holds `.html` in its cache for about 149 seconds, the
+     generated `.htaccess`, `version.txt`, and the release checks; any failed check stops the deploy before upload);
+   - packs each into one archive with a list of its files: `api.tar.gz` + `api-files.txt`, `site.tar.gz` +
+     `site-files.txt`;
+   - uploads them over FTPS to `tbh-api/deploy/`, each under a temporary `.part` name and renamed when complete;
+     then the two entry files to `public_html/api/`; and **last** `release.json` (the commit and both checksums).
+2. **Install** (on the server, within a minute or two): the every-minute cron runs `php artisan tbh:deploy-unpack`,
+   which
+   - waits until both archives match their checksums;
+   - refuses a release that would write `.env`, `storage/`, `deploy/` (API) or `api/`, `.well-known/`, `cgi-bin/`
+     (website), and installs nothing in that case;
+   - unpacks the API over `tbh-api/` and the website over `public_html/`;
+   - deletes files that the previous release installed and this one no longer has (files it never installed, such as
+     ones added by hand, are left alone);
+   - logs to `tbh-api/storage/logs/deploy.log`. A failed release is parked as `tbh-api/deploy/release.failed`.
+3. **Migrations:** the same cron then runs `php artisan tbh:deploy-migrate`, which
    - does nothing if there is nothing new;
    - **refuses** a migration that drops, renames or changes existing columns or tables (it writes
      `tbh-api/deploy/migrate.blocked` with the reason; run it by hand after a backup, then delete the file);
    - otherwise backs up every existing table the migration touches to `tbh-api/storage/app/backups/<time>/`, runs the
      migration, and logs everything to `tbh-api/storage/logs/deploy.log`.
-3. **Frontend:** builds the static site (`frontend/scripts/build-hosted.sh`): English at the root, every page as `.htm`
-   (the host's LiteSpeed holds `.html` in its cache for about 149 seconds), the generated `.htaccess`, and 41 release
-   checks. Any failed check stops the deploy before anything is uploaded. Files removed from the site are deleted on
-   the server only if the deploy uploaded them itself.
-4. **Live checks:** home page, `/api/v1/config`, `/api/v1/geo/states`, `sitemap.xml`, a 404 page, and that the
-   deploy's sync record is not public.
+4. **Live checks:** wait until `https://tbhone.com/version.txt` shows the new commit (up to 15 minutes), then check
+   the home page, `/about`, `/api/v1/config`, `/api/v1/geo/states`, `sitemap.xml`, a 404 page, and that dotfiles are
+   not served.
+
+The server needs PHP's `phar` and `zlib` extensions (standard in DirectAdmin's PHP 8.2) and free disk space of about
+three times the website archive while it unpacks.
 
 ## Rolling back
 
-- **Website or API code:** revert the merge on `main` (GitHub → the pull request → Revert), or run Actions → Deploy →
-  Run workflow on an earlier commit. The deploy uploads that version.
+- **Website or API code:** revert the merge on `main` (GitHub → the pull request → Revert). The deploy then installs
+  that version.
+- **A deploy that never finished installing:** read `tbh-api/storage/logs/deploy.log` in File Manager. Check that the
+  cron job runs every minute. Then re-run the Deploy workflow (Actions → Deploy → Run workflow).
 - **A migration:** migrations are never rolled back automatically. The tables it touched were backed up as JSON lines in
   `tbh-api/storage/app/backups/<time>/`; restore by hand with the DirectAdmin backup or phpMyAdmin, following the SQL
   rules in `backend/database/sql/README.md`.
