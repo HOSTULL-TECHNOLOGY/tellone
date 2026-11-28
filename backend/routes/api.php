@@ -1,0 +1,119 @@
+<?php
+
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\MeController;
+use App\Http\Controllers\Api\OtpController;
+use App\Http\Controllers\Api\Admin\ProjectsAdminController;
+use App\Http\Controllers\Api\Admin\RolesAdminController;
+use App\Http\Controllers\Api\ProjectsController;
+use App\Http\Controllers\Api\PublicController;
+use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\RoleApplicationController;
+use App\Http\Controllers\Api\Staff\FinanceController;
+use App\Http\Controllers\Api\Staff\SafeguardingController;
+use App\Http\Controllers\Api\TwoFactorController;
+use App\Http\Controllers\Api\VolunteerController;
+use Illuminate\Support\Facades\Route;
+
+/*
+ * The app is served from https://tbhone.com/api/ (public_html/api/index.php), so Laravel sees paths below /api.
+ * bootstrap/app.php sets apiPrefix to '' and every route here starts with v1/ => /api/v1/...
+ */
+Route::prefix('v1')->group(function () {
+    Route::get('config', [PublicController::class, 'config']);
+    Route::get('stats/members', [PublicController::class, 'members']);
+    Route::get('geo/states', [PublicController::class, 'states']);
+    Route::get('geo/states/{slug}/lgas', [PublicController::class, 'lgas']);
+
+    // Public: report a concern (SH-10), projects (published only) and the transparency summary
+    Route::get('reports/categories', [ReportController::class, 'categories']);
+    Route::post('reports', [ReportController::class, 'store'])->middleware('throttle:report');
+    // Public volunteer form (no account needed; stored here only, not sent to Zoho)
+    Route::get('volunteers/options', [VolunteerController::class, 'options']);
+    Route::post('volunteers', [VolunteerController::class, 'store'])->middleware('throttle:volunteer');
+
+    Route::get('projects', [ProjectsController::class, 'index']);
+    Route::get('projects/{slug}', [ProjectsController::class, 'show']);
+    Route::get('transparency/summary', [ProjectsController::class, 'transparency']);
+
+    // Staff areas: role + second sign-in step checked by middleware('role:...')
+    Route::middleware(['auth:sanctum', 'throttle:member'])->group(function () {
+        Route::middleware('role:national,state-coordinator')->group(function () {
+            Route::get('admin/role-applications', [RolesAdminController::class, 'applications']);
+            Route::post('admin/role-applications/{id}/decide', [RolesAdminController::class, 'decide']);
+        });
+        Route::middleware('role:national')->group(function () {
+            Route::get('admin/users', [RolesAdminController::class, 'users']);
+            Route::post('admin/users/{id}/roles', [RolesAdminController::class, 'grant']);
+            Route::post('admin/role-assignments/{id}/status', [RolesAdminController::class, 'setStatus']);
+            Route::get('admin/projects', [ProjectsAdminController::class, 'index']);
+            Route::post('admin/projects', [ProjectsAdminController::class, 'store']);
+            Route::patch('admin/projects/{id}', [ProjectsAdminController::class, 'update']);
+            Route::post('admin/projects/{id}/status', [ProjectsAdminController::class, 'setStatus']);
+            Route::post('admin/projects/{id}/updates', [ProjectsAdminController::class, 'addUpdate']);
+        });
+        Route::middleware('role:safeguarding')->prefix('safeguarding')->group(function () {
+            Route::get('incidents', [SafeguardingController::class, 'index']);
+            Route::get('incidents/{ref}', [SafeguardingController::class, 'show']);
+            Route::post('incidents/{ref}/actions', [SafeguardingController::class, 'act']);
+            Route::post('suspensions', [SafeguardingController::class, 'suspend']);
+            Route::get('suspensions', [SafeguardingController::class, 'suspensions']);
+            Route::get('contacts', [SafeguardingController::class, 'contacts']);
+            Route::post('contacts', [SafeguardingController::class, 'addContact']);
+            Route::delete('contacts/{id}', [SafeguardingController::class, 'deleteContact']);
+            Route::get('metrics', [SafeguardingController::class, 'metrics']);
+        });
+        Route::middleware('role:finance')->prefix('finance')->group(function () {
+            Route::get('contributions', [FinanceController::class, 'index']);
+            Route::post('contributions', [FinanceController::class, 'store']);
+            Route::post('contributions/{id}/decide', [FinanceController::class, 'decide']);
+            Route::get('report', [FinanceController::class, 'report']);
+        });
+    });
+
+    Route::prefix('auth')->group(function () {
+        Route::post('register', [AuthController::class, 'register'])->middleware('throttle:register');
+        Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
+        Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:email');
+        Route::post('reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:email');
+        Route::get('email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])->middleware(['signed', 'throttle:email'])->name('verification.verify');
+        Route::post('request-otp', [OtpController::class, 'request']);
+        Route::post('verify-otp', [OtpController::class, 'verify'])->middleware('throttle:otp-verify');
+
+        Route::middleware('auth:sanctum')->group(function () {
+            Route::post('2fa/send', [TwoFactorController::class, 'send']);
+            Route::post('2fa/verify', [TwoFactorController::class, 'verify'])->middleware('throttle:otp-verify');
+            Route::post('logout', [AuthController::class, 'logout']);
+            Route::post('email/resend', [AuthController::class, 'resendVerification']);
+        });
+    });
+
+    Route::middleware(['auth:sanctum', 'throttle:member'])->prefix('me')->group(function () {
+        Route::get('/', [MeController::class, 'show']);
+        Route::patch('/', [MeController::class, 'update']);
+        Route::delete('/', [MeController::class, 'destroy']);
+        Route::put('password', [MeController::class, 'password']);
+        Route::get('consents', [MeController::class, 'consents']);
+        Route::put('consents/{purpose}', [MeController::class, 'setConsent']);
+        Route::get('dashboard', [MeController::class, 'dashboard']);
+        Route::get('export', [MeController::class, 'export']);
+        Route::get('role-applications', [RoleApplicationController::class, 'mine']);
+        Route::post('role-applications', [RoleApplicationController::class, 'store']);
+        Route::post('role-applications/{id}/withdraw', [RoleApplicationController::class, 'withdraw']);
+    });
+
+    // PRD NF-9: switched off until the DPO approves; there is no code path that imports contacts.
+    Route::any('contacts/import', [PublicController::class, 'contactImportDisabled']);
+
+    // Promotional features: refused after the campaign cut-off, otherwise "not built yet".
+    Route::middleware('promotions')->group(function () {
+        Route::any('giveaways/{any?}', [PublicController::class, 'notImplemented'])->where('any', '.*');
+        Route::any('coupons/{any?}', [PublicController::class, 'notImplemented'])->where('any', '.*');
+    });
+    // Not built yet (later batches): roles above Member, shop, projects, payouts, events, leaders.
+    foreach (['shop', 'payouts', 'tasks', 'events', 'leaders'] as $area) {
+        Route::any($area.'/{any?}', [PublicController::class, 'notImplemented'])->where('any', '.*');
+    }
+});
+
+Route::fallback(fn () => response()->json(['message' => 'Not found.'], 404));

@@ -1,9 +1,16 @@
-node_modules
-.next
-_src/*.png
-*.log
-.env*
+# Repository-wide. frontend/.gitignore and backend/.gitignore hold the app-specific rules.
+
+# Secrets: never commit real environment files (the .env.example files hold names only)
+.env
+.env.*
 !.env.example
-test-results
-screenshots
-tsconfig.tsbuildinfo
+
+# Release archives and server downloads (e.g. tbh-api.zip, which includes vendor/)
+*.zip
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+
+# Deploy packages built locally (scripts output)
+/dist/

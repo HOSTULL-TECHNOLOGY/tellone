@@ -1,0 +1,260 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, Bell, ChevronDown, CircleHelp, LogOut, Menu, ShieldAlert, X } from "lucide-react";
+import { roleByKey, roles, type RoleKey } from "@/data/roles";
+import { primaryRole, signOut, switchRole, useSession, type AccountUser } from "@/lib/auth";
+import { go } from "@/lib/navigate";
+import { TwoFactorForm } from "@/components/auth/VerifyForms";
+import { dashIcons } from "./icons";
+import { DisplayControls } from "@/components/chrome/DisplayPrefs";
+import { getDict } from "@/i18n";
+
+const t = getDict("en");
+
+export function RoleIcon({ name, size = 18 }: { name: string; size?: number }) {
+  const I = dashIcons[name] ?? dashIcons.Circle;
+  return <I size={size} aria-hidden />;
+}
+
+const dash = (role: string, section = "overview") => (section === "overview" ? `/dashboard/${role}` : `/dashboard/${role}/${section}`);
+
+/**
+ * Authenticated shell. "Back to website" and "Sign out" are separate actions (master prompt §9).
+ * The checks here only decide what to show: the API enforces every role, scope and second step on the server (SH-4).
+ */
+export function DashboardShell({ role, section, children }: { role: RoleKey; section: string; children: (user: AccountUser) => ReactNode }) {
+  const { ready, session, user } = useSession();
+  const [nav, setNav] = useState(false);
+  const r = roleByKey(role)!;
+  const cur = r.sections.find((s) => s.slug === section) ?? r.sections[0];
+
+  useEffect(() => {
+    if (ready && session && user && user.roles.includes(role) && session.activeRole !== role) switchRole(role);
+  }, [ready, session, user, role]);
+  useEffect(() => setNav(false), [section]);
+
+  if (!ready) return <div className="dash-loading" aria-busy="true" />;
+
+  if (!session || !user) {
+    return (
+      <Gate title="Sign in to continue" text={`The ${r.label} dashboard is only available to signed-in accounts with that role.`}>
+        <Link className="btn btn-primary" href={`/login?next=${encodeURIComponent(dash(role, section))} prefetch={false}`}>
+          Sign in
+        </Link>
+        <Link className="btn btn-ghost" href="/" prefetch={false}>
+          <ArrowLeft size={16} aria-hidden /> Back to website
+        </Link>
+      </Gate>
+    );
+  }
+  if (!user.roles.includes(role)) {
+    return (
+      <Gate title="You don't have access to this dashboard" text={`Your account doesn't hold the ${r.label} role. Roles are added after vetting.`}>
+        <Link className="btn btn-primary" href={dash(primaryRole(user.roles))}>
+          Go to my dashboard
+        </Link>
+        <Link className="btn btn-ghost" href="/" prefetch={false}>
+          <ArrowLeft size={16} aria-hidden /> Back to website
+        </Link>
+      </Gate>
+    );
+  }
+  if (r.twoFactor && !session.twoFactorOk) return <TwoFactorGate role={r.label} />;
+
+  return (
+    <div className="dash" data-role={role}>
+      <aside className={`dash-side${nav ? " is-open" : ""}`} aria-label={`${r.short} navigation`}>
+        <div className="dash-side-head">
+          <Link href="/" prefetch={false} className="dash-logo" aria-label="TBH One — back to website">
+            <img src="/brand/tbh-one-logo-180.webp" width={96} height={62} alt="TBH One" />
+          </Link>
+          <button type="button" className="icon-btn dash-close" onClick={() => setNav(false)} aria-label="Close menu">
+            <X size={20} aria-hidden />
+          </button>
+        </div>
+        <RoleSwitcher user={user} role={role} />
+        <nav className="dash-nav">
+          <ul role="list">
+            {r.sections.map((s) => (
+              <li key={s.slug}>
+                <Link href={dash(role, s.slug)} aria-current={s.slug === cur.slug ? "page" : undefined}>
+                  <RoleIcon name={s.icon} />
+                  <span>{s.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="dash-side-foot">
+          <Link href="/" prefetch={false} className="dash-back">
+            <ArrowLeft size={16} aria-hidden /> Back to website
+          </Link>
+        </div>
+      </aside>
+      {nav && <div className="dash-scrim" onClick={() => setNav(false)} aria-hidden />}
+      <div className="dash-main">
+        <header className="dash-top">
+          <button type="button" className="icon-btn dash-menu" onClick={() => setNav(true)} aria-label="Open dashboard menu">
+            <Menu size={22} aria-hidden />
+          </button>
+          <div className="dash-title">
+            <p className="dash-role">{r.label}</p>
+            <h1>{cur.label}</h1>
+          </div>
+          <div className="dash-top-actions">
+            <Link href="/" prefetch={false} className="btn btn-sm btn-ghost dash-back-top">
+              <ArrowLeft size={16} aria-hidden /> <span>Back to website</span>
+            </Link>
+            <Link href="/report" prefetch={false} className="btn btn-sm btn-outline dash-report" title="Report a concern">
+              <ShieldAlert size={16} aria-hidden /> <span>Report a concern</span>
+            </Link>
+            <Notifications />
+            <Link href="/support" prefetch={false} className="icon-btn" aria-label="Help and support">
+              <CircleHelp size={20} aria-hidden />
+            </Link>
+            <AccountMenu user={user} />
+          </div>
+        </header>
+        <main id="main" tabIndex={-1} className="dash-content">
+          <p className="dash-desc">
+            {r.description} <span className="muted">Data scope: {r.scope}.</span>
+          </p>
+          {children(user)}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function Gate({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+  return (
+    <main id="main" tabIndex={-1} className="dash-gate">
+      <div className="dash-gate-card">
+        <img src="/brand/tbh-one-logo-180.webp" width={120} height={78} alt="TBH One" />
+        <h1>{title}</h1>
+        <p className="muted">{text}</p>
+        <div className="form-actions">{children}</div>
+      </div>
+    </main>
+  );
+}
+
+/** Second sign-in step (PRD SH-2): the emailed code. On success the session updates and the dashboard renders. */
+function TwoFactorGate({ role }: { role: string }) {
+  return (
+    <Gate title="Confirm it's you" text={`The ${role} dashboard needs a second step each time you sign in.`}>
+      <div style={{ width: "100%" }}>
+        <TwoFactorForm onDone={() => undefined} />
+      </div>
+    </Gate>
+  );
+}
+
+/** SH-3: role switcher for accounts with more than one role. */
+function RoleSwitcher({ user, role }: { user: AccountUser; role: RoleKey }) {
+  if (user.roles.length < 2) return <p className="dash-single-role">{roleByKey(role)?.short}</p>;
+  return (
+    <div className="dash-switch">
+      <label htmlFor="role-switch" className="small muted">
+        Viewing as
+      </label>
+      <select
+        id="role-switch"
+        className="input"
+        value={role}
+        onChange={(e) => {
+          switchRole(e.target.value as RoleKey);
+          go(dash(e.target.value));
+        }}
+      >
+        {roles
+          .filter((x) => user.roles.includes(x.key))
+          .map((x) => (
+            <option key={x.key} value={x.key}>
+              {x.short}
+            </option>
+          ))}
+      </select>
+    </div>
+  );
+}
+
+function usePopover() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", down);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", down);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  return { open, setOpen, ref };
+}
+
+/** No notification service is connected yet, so the bell never shows invented messages. */
+function Notifications() {
+  const { open, setOpen, ref } = usePopover();
+  return (
+    <div className="dash-pop" ref={ref}>
+      <button type="button" className="icon-btn dash-bell" aria-expanded={open} aria-label="Notifications" onClick={() => setOpen(!open)}>
+        <Bell size={20} aria-hidden />
+      </button>
+      {open && (
+        <div className="dash-pop-panel" role="dialog" aria-label="Notifications">
+          <div className="dash-pop-head">
+            <strong>Notifications</strong>
+          </div>
+          <p>No notifications yet.</p>
+          <p className="small muted">In-app notifications are coming soon. Important updates, such as decisions on your applications, are emailed to you.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AccountMenu({ user }: { user: AccountUser }) {
+  const { open, setOpen, ref } = usePopover();
+  return (
+    <div className="dash-pop" ref={ref}>
+      <button type="button" className="dash-account" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="dash-avatar" aria-hidden>
+          {user.firstName[0]}
+          {user.lastName[0]}
+        </span>
+        <span className="dash-account-name">{user.firstName}</span>
+        <ChevronDown size={16} aria-hidden />
+      </button>
+      {open && (
+        <div className="dash-pop-panel dash-account-panel" role="dialog" aria-label="Account">
+          <p>
+            <strong>
+              {user.firstName} {user.lastName}
+            </strong>
+            <br />
+            <span className="small muted">
+              {user.email} · {user.state}
+            </span>
+          </p>
+          <DisplayControls t={t.prefs} />
+          <button
+            type="button"
+            className="btn btn-outline btn-block"
+            onClick={async () => {
+              await signOut();
+              go("/logout");
+            }}
+          >
+            <LogOut size={16} aria-hidden /> Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

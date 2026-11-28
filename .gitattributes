@@ -1,0 +1,14 @@
+# The server is Linux: keep LF line endings in the repository and in checkouts,
+# so artisan, shell scripts and .htaccess never pick up Windows CRLF.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.mp3 binary
+*.woff binary
+*.woff2 binary
+*.zip binary

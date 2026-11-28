@@ -1,0 +1,9 @@
+node_modules
+.next
+_src/*.png
+*.log
+.env*
+!.env.example
+test-results
+screenshots
+tsconfig.tsbuildinfo

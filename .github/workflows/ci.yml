@@ -1,0 +1,122 @@
+# Checks every pull request and every push to main. Nothing here deploys; the deploy workflow comes separately.
+#   frontend: type-check and production build of the Next.js site
+#   backend:  PHP syntax, tests on MariaDB configured like the server (explicit_defaults_for_timestamp OFF),
+#             and a production (no-dev) install
+#   sql-lint: hand-written SQL follows the phpMyAdmin rules (see backend/database/sql/README.md)
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch: # run by hand from the Actions tab on any branch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend (type-check and build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - name: Production build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+  backend:
+    name: Backend (lint, tests on MariaDB, production install)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      MARIADB_IMAGE: mariadb:10.6
+    steps:
+      - uses: actions/checkout@v4
+
+      # Started first so it is ready by the time the packages are installed. A plain "docker run" (not a service
+      # container) because the server setting has to be passed as a command-line option.
+      - name: Start MariaDB like the server
+        run: >
+          docker run -d --name mariadb -p 3306:3306
+          -e MARIADB_ROOT_PASSWORD=ci-root -e MARIADB_DATABASE=tbh_test -e MARIADB_USER=tbh -e MARIADB_PASSWORD=ci-pass
+          "$MARIADB_IMAGE"
+          --explicit-defaults-for-timestamp=0 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_mysql, pdo_sqlite, intl, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: composer.json and composer.lock agree
+        run: composer validate --no-check-publish
+
+      - name: Install packages (with test tools)
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: PHP syntax check
+        run: find app bootstrap config database public routes tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+      # Over TCP only: the image's first-run setup server listens on a socket only, so this waits for the real server.
+      - name: Wait for MariaDB and confirm explicit_defaults_for_timestamp is OFF
+        run: |
+          for i in $(seq 1 60); do
+            docker exec mariadb mariadb -h127.0.0.1 -utbh -pci-pass tbh_test -e 'SELECT 1' > /dev/null 2>&1 && break
+            sleep 2
+          done
+          v=$(docker exec mariadb mariadb -h127.0.0.1 -uroot -pci-root -N -e 'SELECT @@GLOBAL.explicit_defaults_for_timestamp')
+          echo "explicit_defaults_for_timestamp=$v"
+          test "$v" = "0"
+
+      - name: Tests on MariaDB
+        run: vendor/bin/phpunit --colors=never
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: tbh_test
+          DB_USERNAME: tbh
+          DB_PASSWORD: ci-pass
+
+      - name: Production install (no dev packages) boots
+        run: |
+          composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
+          php artisan --version
+
+      - name: MariaDB log (on failure)
+        if: failure()
+        run: docker logs mariadb 2>&1 | tail -50
+
+  sql-lint:
+    name: SQL lint (phpMyAdmin rules)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The linter catches every rule
+        run: node tools/sql-lint.mjs --self-test
+      - name: Lint hand-written SQL
+        run: node tools/sql-lint.mjs
