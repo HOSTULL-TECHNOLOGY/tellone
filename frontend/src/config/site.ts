@@ -21,14 +21,14 @@ export const site = {
   /** Public web address shown on the site, in SMS copy and on leader IDs (Careers Landing Page document). */
   domain: "tbhone.com",
   // Official channels. WhatsApp, toll-free line and social handles from the Careers Landing Page: Ward Leaders
-  // (Wave 1) document; the digital lead registers each handle before launch (CAR-36). Email from the updated Careers
+  // (Wave 1) document; the digital lead registers each handle before launch (CAR-36). Email confirmed by the client on 28 Nov 2026; earlier wording from the updated Careers
   // page copy; the postal address stays pending.
   contact: {
     whatsappNumber: "2349045699268" as string | null, // E.164 without "+": 0904 569 9268
     whatsappDisplay: "0904 569 9268",
     tollFree: "0800 555 333 111" as string | null, // free, 24 hours
     tollFreeTel: "0800555333111",
-    email: "info@tbhone.com.ng" as string | null,
+    email: "info@tbhone.com" as string | null,
     pressEmail: null as string | null,
     address: null as string | null,
   },

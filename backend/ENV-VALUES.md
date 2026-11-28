@@ -43,6 +43,8 @@ Use the full prefixed names below.
 
 If you get "Connection refused" with `localhost`, try `127.0.0.1`.
 
+`DB_TIMEZONE` is not needed: the connection always uses UTC (`+00:00`) for its own session, whatever the server clock (IST) says. The database server's own time-zone setting is not changed.
+
 ## Sessions, cache, queue (no Redis on shared hosting)
 
 | Key | Value | Why |

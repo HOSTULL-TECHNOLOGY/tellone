@@ -31,6 +31,15 @@ class TimestampColumnsTest extends TestCase
         $this->assertSame([], $bad, 'These columns would be rewritten on every update: '.implode(', ', $bad));
     }
 
+    public function test_the_connection_runs_in_utc(): void
+    {
+        // Session setting only (config/database.php 'timezone'); the server's global time zone stays as it is.
+        $this->assertSame('+00:00', DB::selectOne('SELECT @@session.time_zone AS tz')->tz);
+        // A value made by the database (DEFAULT CURRENT_TIMESTAMP / NOW()) matches the app's UTC clock.
+        $dbNow = strtotime(DB::selectOne('SELECT NOW() AS n')->n.' UTC');
+        $this->assertLessThan(120, abs($dbNow - now()->timestamp), 'database NOW() must be UTC, not the server clock');
+    }
+
     public function test_consent_time_survives_an_update(): void
     {
         $s = $this->makeState('kaduna');
