@@ -123,8 +123,5 @@ export function FormSuccess({ title, children }: { title: string; children?: Rea
   );
 }
 
-/** Simulated network delay so loading states are visible in the prototype. */
-export const simulate = (ms = 700) => new Promise((r) => setTimeout(r, ms));
-
 export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 export const isNgPhone = (v: string) => /^(\+?234|0)[789][01]\d{8}$/.test(v.replace(/[\s-]/g, ""));

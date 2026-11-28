@@ -1,10 +1,11 @@
 import "@/styles/participate.css";
 import Link from "next/link";
 import { localeParams } from "@/lib/meta";
+import { ApplyForm } from "@/components/participate/ApplyForm";
 import { href } from "@/lib/i18n";
 import { localeOf, metaFor } from "@/components/participate/pageKit";
-import { Faq, PageHeader, PrototypeNote, Section } from "@/components/ui/Page";
-import { OpenChatButton, SupportDesk } from "@/components/participate/Support";
+import { Faq, PageHeader, Section } from "@/components/ui/Page";
+import { OpenChatButton } from "@/components/participate/Support";
 
 export const generateStaticParams = localeParams;
 export const generateMetadata = metaFor(
@@ -22,18 +23,17 @@ export default async function SupportPage({ params }: { params: Promise<{ lang: 
         locale={locale}
         crumbs={[{ label: "Support" }]}
         title="Support"
-        answer="Open a support ticket for anything about your membership, a project contribution or receipt, a Shop order, Impact Points, a leader role or payment, or an event. You get a ticket number straight away; use it below to check progress. Most tickets are answered within two working days. For quick questions, the AI assistant answers instantly in five languages."
+        answer="Get help with your membership, your account, a project, a leader role or anything else about TBH One. Ask the TBH One AI assistant for an answer straight away, or contact the team by email, WhatsApp or a free phone call. For anything unsafe, use Report a problem instead."
         actions={<OpenChatButton />}
       />
       <Section>
-        <SupportDesk />
-        <PrototypeNote>Tickets are stored in this browser only in the prototype.</PrototypeNote>
+        <ApplyForm fields={[]} submitLabel="Open a support ticket" successTitle="" successText="" refPrefix="TKT" kind="support" />
       </Section>
       <Section alt narrow>
         <Faq
           items={[
             { q: "Is this for safety problems?", a: "No — for harassment, threats, fraud, vote-buying or anything unsafe, use Report a problem so it reaches the safeguarding team quickly." },
-            { q: "I lost my ticket number.", a: "Sign in and open your dashboard; your tickets are listed there. Or open a new ticket and mention the earlier one." },
+            { q: "Can I reset my password here?", a: "Yes: use Forgot password on the sign-in page. We email you a link to choose a new password." },
           ]}
         />
         <p className="small muted">

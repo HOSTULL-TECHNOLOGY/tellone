@@ -5,7 +5,6 @@
 import { mainNav, footerUtility, legalLinks } from "./nav";
 import { answers } from "./answers";
 import { factChecks } from "./factchecks";
-import { newsArticles } from "./news";
 import { states } from "./states";
 import { candidates } from "./candidates";
 import { legalPages } from "./legal";
@@ -23,7 +22,6 @@ const add = (d: SearchDoc) => {
 candidates.forEach((c) => add({ path: `/candidates/${c.slug}`, title: c.name, text: `${c.role}. ${c.answer}`, type: "Candidate" }));
 answers.forEach((a) => add({ path: `/answers/${a.slug}`, title: a.question, text: a.answer, type: "Answer" }));
 factChecks.forEach((f) => add({ path: `/fact-check/${f.slug}`, title: f.claim, text: `${f.verdict}. ${f.summary}`, type: "Fact check" }));
-newsArticles.forEach((n) => add({ path: `/news/${n.slug}`, title: n.title, text: n.excerpt, type: "News" }));
 mainNav.forEach((m) => m.groups.forEach((g) => g.links.forEach((l) => add({ path: l.path, title: l.label, text: l.desc ?? "", type: "Page" }))));
 [...footerUtility].forEach((l) => add({ path: l.path, title: l.label, text: l.desc ?? "", type: "Page" }));
 legalPages.forEach((l) => add({ path: `/${l.slug}`, title: l.title, text: l.description, type: "Legal" }));

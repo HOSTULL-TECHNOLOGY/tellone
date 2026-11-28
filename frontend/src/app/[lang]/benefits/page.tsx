@@ -76,7 +76,7 @@ export default async function BenefitsPage({ params }: { params: Promise<{ lang:
         <Faq
           items={[
             { q: "Do I have to pay for membership?", a: "No. Membership is free and always will be." },
-            { q: "When do benefits start?", a: "Membership, the website and the Shop launch on 9 November 2026. Some benefits, such as partner discounts, open as partners sign up." },
+            { q: "When do benefits start?", a: "Membership is open now, free. Other benefits, such as training, the Shop and partner discounts, open as each one is ready and as partners sign up." },
           ]}
         />
         <Sources items={[{ label: "TBH One Concept Note, §6 Member Benefits", date: "October 2026" }]} />

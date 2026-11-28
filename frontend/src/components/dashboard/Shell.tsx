@@ -18,9 +18,6 @@ export function RoleIcon({ name, size = 18 }: { name: string; size?: number }) {
   return <I size={size} aria-hidden />;
 }
 
-/** Dashboards that run on the TBH One API (no sample data). The others still show sample data and say so. */
-const LIVE_DASHBOARDS = new Set<RoleKey>(["member"]);
-
 const dash = (role: string, section = "overview") => (section === "overview" ? `/dashboard/${role}` : `/dashboard/${role}/${section}`);
 
 /**
@@ -126,11 +123,6 @@ export function DashboardShell({ role, section, children }: { role: RoleKey; sec
           </p>
           {children(user)}
         </main>
-        {!LIVE_DASHBOARDS.has(role) && (
-          <footer className="dash-foot small muted">
-            <span className="chip chip-demo">Sample data</span> This dashboard is not connected to the TBH One platform yet. Nothing here reaches a real database, payment provider or messaging service.
-          </footer>
-        )}
       </div>
     </div>
   );

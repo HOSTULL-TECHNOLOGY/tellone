@@ -4,8 +4,6 @@ import { localeParams } from "@/lib/meta";
 import { href } from "@/lib/i18n";
 import { localeOf, metaFor } from "@/components/participate/pageKit";
 import { Faq, Notice, PageHeader, Section, Sources } from "@/components/ui/Page";
-import { Leaderboard } from "@/components/participate/Leaderboard";
-import { leaderboard } from "@/data/demo";
 
 export const generateStaticParams = localeParams;
 export const generateMetadata = metaFor(
@@ -48,6 +46,11 @@ export default async function RewardsPage({ params }: { params: Promise<{ lang: 
           </Link>
         }
       />
+      <Section narrow>
+        <Notice tone="info" title="Impact Points start soon">
+          Points are recorded once verified actions go live on the member platform. Nothing has been earned or recorded yet, and the values below are the launch proposal.
+        </Notice>
+      </Section>
       <Section title="How you earn">
         <table className="rate-table">
           <caption className="sr-only">Impact Points per action</caption>
@@ -81,17 +84,11 @@ export default async function RewardsPage({ params }: { params: Promise<{ lang: 
             </li>
           ))}
         </ul>
-        <p style={{ marginTop: "var(--s4)" }}>
-          <Link href={L("/shop/coupons")}>Turn points into Shop coupons</Link>
-        </p>
       </Section>
-      <Section title="This month's leaderboard" intro="Opt-in only. First name and state, nothing else.">
-        <div className="split">
-          <Leaderboard rows={leaderboard} />
-          <Notice title="Fair play">
-            Points from fake accounts, duplicate phone numbers or staged proof are removed, and accounts that game the system are suspended. Rewards stop being promoted at the campaign cut-off on 14 January 2027.
-          </Notice>
-        </div>
+      <Section title="Fair play" narrow>
+        <Notice title="Fair play">
+          Points from fake accounts, duplicate phone numbers or staged proof are removed, and accounts that game the system are suspended. Leaderboards will be opt-in, showing first name and state only. Rewards stop being promoted at the campaign cut-off on 14 January 2027.
+        </Notice>
       </Section>
       <Section alt narrow>
         <Faq

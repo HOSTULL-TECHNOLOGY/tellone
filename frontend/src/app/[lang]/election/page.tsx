@@ -8,7 +8,6 @@ import { BigCountdown, PhaseCards } from "@/components/content/ElectionLive";
 import { timeline, timelineSources } from "@/data/timeline";
 import { formatDate } from "@/lib/format";
 import { INEC_IREV_URL } from "@/lib/campaign";
-import { DEMO_MODE } from "@/config/site";
 import { JsonLd } from "@/lib/seo";
 import { PhotoFigure } from "@/components/PeopleMosaic";
 import { electionPhoto } from "@/data/photos";
@@ -19,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return pageMeta(lang as Locale, "/election", "Live Election Updates & 2027 Election Timeline", "The full INEC timeline for Nigeria’s 2027 general election with today’s position marked, a countdown to Saturday 16 January 2027 and editor-approved updates.");
 }
 
-/** Editor-approved updates (WEB-1). DEMO entries until the editorial workflow is connected. */
+/** Updates (WEB-1): dated milestones, each with its source (INEC timetable, TBH One release plan). */
 const updates = [
   { at: "2026-10-22", headline: "TBH One membership opens nationwide on 9 November 2026", source: "TBH One Stakeholder PRD release plan" },
   { at: "2026-10-10", headline: "INEC timetable: final list of Governorship and State Assembly candidates due", source: "INEC revised timetable" },
@@ -84,7 +83,7 @@ export default async function ElectionPage({ params }: { params: Promise<{ lang:
         </div>
         <PhaseCards />
       </Section>
-      <Section id="updates" title="Latest updates" intro="Editor-approved updates, each with its source." action={DEMO_MODE ? <span className="chip chip-demo">Demo data</span> : undefined}>
+      <Section id="updates" title="Latest updates" intro="Dated milestones, each with its source.">
         <ul className="updates" role="list">
           {updates.map((u) => (
             <li key={u.at + u.headline}>

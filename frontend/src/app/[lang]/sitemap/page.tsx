@@ -8,7 +8,6 @@ import { PageHeader, Section } from "@/components/ui/Page";
 import { mainNav, footerUtility, legalLinks } from "@/data/nav";
 import { answers } from "@/data/answers";
 import { factChecks } from "@/data/factchecks";
-import { newsArticles } from "@/data/news";
 import { states } from "@/data/states";
 
 export const generateStaticParams = localeParams;
@@ -57,7 +56,6 @@ export default async function SitemapPage({ params }: { params: Promise<{ lang: 
         <div className="sitemap-grid">
           <List title="Questions answered" links={answers.map((a) => ({ label: a.question, path: `/answers/${a.slug}` }))} />
           <List title="Fact checks" links={factChecks.map((f) => ({ label: f.claim, path: `/fact-check/${f.slug}` }))} />
-          <List title="News" links={newsArticles.map((n) => ({ label: n.title, path: `/news/${n.slug}` }))} />
           <List title="States" links={states.map((s) => ({ label: s.name, path: `/states/${s.slug}` }))} />
         </div>
       </Section>

@@ -7,14 +7,13 @@ import { localeParams } from "@/lib/meta";
 import { href } from "@/lib/i18n";
 import { localeOf, metaFor } from "@/components/participate/pageKit";
 import { PageHeader, Section } from "@/components/ui/Page";
-import { WardCounter } from "@/components/careers/Recruitment";
 import { contactLine, hubNote, hubRoles, WAVE, whyRegister } from "@/data/careers";
 
 export const generateStaticParams = localeParams;
 export const generateMetadata = metaFor(
   "/careers",
   "TBH One Careers — ward leaders, street leaders, coordinators and creators",
-  "TBH One Careers: 8,809 ward leader places open now, 440,450 street leader places from 23 November 2026, 200+ country coordinators, and briefs for creators, translators and associates. Register free first.",
+  "TBH One Careers: ward leaders for all 8,809 wards (applications open soon), street leaders, 200+ country coordinators, and roles for creators, translators and associates. Register free first.",
 );
 
 const icons = [MapPin, Briefcase, Globe2, PenTool];
@@ -30,7 +29,7 @@ export default async function CareersHub({ params }: { params: Promise<{ lang: s
         crumbs={[{ label: "Opportunities" }, { label: "Careers" }]}
         title="TBH One Careers"
         kicker="Lead where you live. Get paid for the work you deliver."
-        answer={`TBH One is recruiting ward leaders now: one for each of Nigeria’s ${WAVE.wards.toLocaleString("en-NG")} electoral wards in wave 1. Street leader places open on Monday 23 November 2026, and country coordinator, creator, translator and associate roles are open. Every role requires free member registration first: ${whyRegister}`}
+        answer={`TBH One will recruit one ward leader for each of Nigeria’s ${WAVE.wards.toLocaleString("en-NG")} electoral wards; online applications open on the new member platform soon. Street leaders, country coordinators, creators, translators and associates can already apply: join free, then apply from your member dashboard. ${whyRegister}`}
       />
       <Section title="Roles">
         <ul className="ch-roles" role="list">
@@ -56,15 +55,15 @@ export default async function CareersHub({ params }: { params: Promise<{ lang: s
           <strong>{hubNote}</strong> <Link href={L("/join")}>Register free</Link>
         </p>
       </Section>
-      <Section alt title="Ward leaders: wave 1" intro="One ward leader for each ward. Closes 30 November 2026 or when every ward is filled.">
+      <Section alt title="Ward leaders" intro="One ward leader for each ward.">
         <div className="ch-wave">
-          <WardCounter variant="band" />
+          <p>Online applications for ward leaders open on the new member platform soon. Join free now so you are ready to apply.</p>
           <div className="form-actions">
-            <Link href={L("/careers/ward-leaders#find-your-ward")} className="btn btn-outline">
-              Find your ward
+            <Link href={L("/join")} className="btn btn-primary">
+              Join TBH One free
             </Link>
-            <Link href={L("/careers/ward-leaders/apply")} className="btn btn-primary">
-              Register Free and Apply
+            <Link href={L("/careers/ward-leaders")} className="btn btn-outline">
+              About the ward leader role
             </Link>
           </div>
         </div>

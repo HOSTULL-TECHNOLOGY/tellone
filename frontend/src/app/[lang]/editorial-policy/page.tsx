@@ -60,7 +60,7 @@ export default async function EditorialPolicyPage({ params }: { params: Promise<
         locale={lang}
         crumbs={[{ label: "Policies", path: "/sitemap" }, { label: "Editorial and Corrections Policy" }]}
         title="Editorial and Corrections Policy"
-        answer="TBH One publishes only facts it can source to a named, dated record, never invents quotes or figures, labels drafts and demonstration data, and corrects mistakes openly with a dated note. Every article, answer and fact check is reviewed by a second editor, and translations are checked by native speakers before they go live."
+        answer="TBH One publishes only facts it can source to a named, dated record, never invents quotes or figures, labels drafts, and corrects mistakes openly with a dated note. Every article, answer and fact check is reviewed by a second editor, and translations are checked by native speakers before they go live."
         updated="2026-10-23"
       />
       <Section narrow>

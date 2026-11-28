@@ -15,7 +15,7 @@ import { memberRef, type AccountUser } from "@/lib/auth";
 import { api, errorMessage } from "@/lib/api";
 import { roleByKey } from "@/data/roles";
 import { site } from "@/config/site";
-import { download, fmtDate } from "./field/common";
+import { download, fmtDate } from "./common";
 
 /** GET /me/dashboard */
 type Dashboard = {

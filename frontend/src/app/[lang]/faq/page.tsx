@@ -19,7 +19,7 @@ const GROUPS: { title: string; id: string; items: { q: string; a: string }[] }[]
     items: [
       { q: "Is TBH One membership free?", a: "Yes. Membership is free and always will be. There are no joining fees or monthly dues. Anyone asking you to pay to join is not TBH One." },
       { q: "Who can join?", a: "Any Nigerian aged 18 or over, at home or abroad. You do not need to be a member of the NDC or any party." },
-      { q: "How do I join?", a: "Use the Join page on this website or, from 10 November 2026, the TBH One app. You need a phone number; an email is optional." },
+      { q: "How do I join?", a: "Use the Join page on this website. You need an email address and a phone number; it takes about two minutes. The TBH One app is coming soon." },
       { q: "Can I leave and delete my data?", a: "Yes. You can delete your account from your dashboard settings at any time. We remove your personal data as described in the privacy notice." },
     ],
   },

@@ -5,8 +5,6 @@ import { href, isLocale, type Locale } from "@/lib/i18n";
 import { localeParams, pageMeta, site } from "@/lib/meta";
 import { CardGrid, FactList, LinkCard, PageHeader, Section } from "@/components/ui/Page";
 import { FactSheetTable } from "@/components/content/FactSheetTable";
-import { newsArticles } from "@/data/news";
-import { formatDate } from "@/lib/format";
 
 export const generateStaticParams = localeParams;
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
@@ -41,16 +39,7 @@ export default async function PressPage({ params }: { params: Promise<{ lang: st
         <FactSheetTable />
       </Section>
       <Section id="releases" title="Latest releases and explainers">
-        <ul className="q-list" role="list">
-          {newsArticles.map((a) => (
-            <li key={a.slug}>
-              <Link href={L(`/news/${a.slug}`)}>
-                <span>{a.title}</span>
-                <time className="small muted" dateTime={a.date}>{formatDate(a.date)}</time>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <p className="muted">No releases have been published yet. Journalists can use the fact sheet above and the answers and fact-check pages, which carry their sources.</p>
       </Section>
       <Section id="assets" title="Assets and policies" alt>
         <CardGrid>

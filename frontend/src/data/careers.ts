@@ -376,14 +376,12 @@ export const steps = [
   { step: "2. Apply", what: "Complete the ward leader application inside your member account", time: "10 minutes" },
   { step: "3. Get shortlisted and verified", what: "The state team reviews your application, then holds a short call with you to check your ID, your endorser and your payment details", time: "Within 3 working days" },
   { step: "4. Train", what: "Complete the ward leader training, online or at your state session", time: "2 hours" },
-  { step: "5. Start leading", what: "Receive your leader ID and dashboard and begin recruiting street leaders", time: "From 16 November" },
+  { step: "5. Start leading", what: "Receive your leader ID and dashboard and begin recruiting street leaders", time: "After training" },
   { step: "Optional boost", what: "Follow our official accounts and take other simple actions to earn Vision Points", time: "5 to 15 minutes" },
 ];
 export const keyDates = [
-  ["Monday 9 November 2026", "Applications open"],
-  ["Monday 16 November 2026", "First batch of ward leaders starts"],
-  ["Monday 23 November 2026", "Street leader recruitment opens to the public"],
-  ["Monday 30 November 2026", "Wave 1 closes, or sooner if every ward is filled"],
+  ["Soon", "Ward leader applications open on the new member platform"],
+  ["Open now", "Members apply for the street leader role from their dashboard"],
   ["Thursday 14 January 2027", "Final day of campaigning"],
   ["Saturday 16 January 2027", "Presidential and National Assembly elections"],
 ] as [string, string][];
@@ -490,7 +488,7 @@ export const faq: { q: string; a: string }[] = [
   { q: "Who endorses me?", a: "A recognised local figure, such as a traditional ruler or village head, religious leader, association chairperson or NDC ward officer. You don't name them in the application: if you are selected, the state team asks for their details on your verification call. If you don't have one, apply anyway and the state team will help you connect." },
   { q: "I don't know my ward. What do I do?", a: `Use the ward finder at the top of the page, or send your location pin to ${site.contact.whatsappDisplay} on WhatsApp.` },
   { q: "What if my ward already has a leader?", a: "Join the waiting list for a second-leader place in wave 2, or become a street leader when recruitment opens on 23 November." },
-  { q: "I want to be a street leader. When can I apply?", a: "Street leader places open on Monday 23 November 2026. Register now and join the waiting list so you are first in line." },
+  { q: "I want to be a street leader. When can I apply?", a: "Now. Join TBH One free, then apply for the street leader role from your member dashboard." },
   { q: "Do I have to follow you on social media?", a: "No. It is optional. You can still reach 80 out of 100 Vision Points without any social media." },
   { q: "How much time will it take?", a: "You choose 2 or 4 hours a day when you apply, and you set your own schedule around work, study or family." },
   { q: "Do I need to tell you who I will vote for?", a: "No. We never ask how you plan to vote or for your PVC number." },
@@ -512,10 +510,10 @@ export const finalCta = {
 
 /** Other roles on the Careers hub: every role starts with free member registration. */
 export const hubRoles = [
-  { role: "Ward Leader", places: "8,809 (one per ward)", status: "Open now", button: "Apply", path: "/careers/ward-leaders" },
-  { role: "Street Leader", places: "440,450 (one per street)", status: "Opens Monday 23 November 2026", button: "Join the Waiting List", path: "/street-leaders#waitlist" },
-  { role: "Country Coordinator", places: "200+", status: "Open", button: "Apply", path: "/diaspora#apply" },
-  { role: "Creators, Translators and Associates", places: "5,000+", status: "Open", button: "See Briefs", path: "/creators" },
+  { role: "Ward Leader", places: "8,809 (one per ward)", status: "Applications open soon", button: "About the role", path: "/careers/ward-leaders" },
+  { role: "Street Leader", places: "440,450 (one per street)", status: "Open: members apply from their dashboard", button: "About the role", path: "/street-leaders" },
+  { role: "Country Coordinator", places: "200+", status: "Open: members apply from their dashboard", button: "About the role", path: "/diaspora" },
+  { role: "Creators, Translators and Associates", places: "5,000+", status: "Open: members apply from their dashboard", button: "About the role", path: "/creators" },
 ];
 export const hubNote = "Every role starts with free member registration.";
 

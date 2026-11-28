@@ -1,34 +1,12 @@
-import { notFound } from "next/navigation";
-import { isLocale, type Locale } from "@/lib/i18n";
-import { localeParams, pageMeta } from "@/lib/meta";
-import { PageHeader, Section } from "@/components/ui/Page";
-import { Catalogue } from "@/components/shop/Catalogue";
-import { DemoPricesNote, ShopPhaseBanner } from "@/components/shop/ProductBits";
+import { localeParams } from "@/lib/meta";
+import { localeOf, metaFor } from "@/components/participate/pageKit";
+import { ShopComingSoon } from "@/components/shop/ShopComingSoon";
 
+/** The shop is not open yet: this address shows the "opens soon" page (no prices, cart, payments or orders). */
 export const generateStaticParams = localeParams;
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
-  const { lang } = await params;
-  return pageMeta(lang as Locale, "/shop/merch", "TBH One merch — T-shirts, caps, wristbands and more", "Browse official TBH One merch: tagline T-shirts in five Nigerian languages, caps, key holders, wristbands, banners, stickers and ward packs.");
-}
+export const generateMetadata = metaFor("/shop/merch", "All merch — TBH One Shop", "Official TBH One merch is coming to the TBH One Shop, with member discounts and delivery to all 36 states and the FCT. Ordering opens once payments and delivery are connected.", { noindex: true });
 
-export default async function MerchPage({ params }: { params: Promise<{ lang: string }> }) {
-  const { lang } = await params;
-  if (!isLocale(lang)) notFound();
-  return (
-    <>
-      <PageHeader
-        locale={lang}
-        crumbs={[{ label: "Shop", path: "/shop" }, { label: "Merch" }]}
-        title="TBH One merch"
-        answer="All official TBH One merch in one place: tagline T-shirts in English, Pidgin, Yorùbá, Hausa and Igbo, embroidered caps, key holders, wristbands, street banners, sticker sheets and ready-made ward packs. Search or filter by category, price, size and colour. Signed-in members see the 10% member price automatically."
-      />
-      <Section>
-        <ShopPhaseBanner />
-        <DemoPricesNote />
-        <div style={{ marginTop: "var(--s5)" }}>
-          <Catalogue locale={lang} />
-        </div>
-      </Section>
-    </>
-  );
+export default async function ShopPage({ params }: { params: Promise<{ lang: string }> }) {
+  const locale = await localeOf(params);
+  return <ShopComingSoon locale={locale} crumb="All merch" />;
 }

@@ -12,7 +12,7 @@ import { StoreBadges } from "@/components/ui/StoreBadges";
 export const generateStaticParams = localeParams;
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  return pageMeta(lang as Locale, "/app", "The TBH One app for Android and iPhone", "The TBH One app puts your dashboard, the Shop and the Media Hub in your pocket. Built for low-end Android phones and patchy data. Launches 10 November 2026.");
+  return pageMeta(lang as Locale, "/app", "The TBH One app for Android and iPhone", "The TBH One app puts your dashboard, the Shop and the Media Hub in your pocket. Built for low-end Android phones and patchy data. Coming soon.");
 }
 
 const FEATURES = [
@@ -35,7 +35,7 @@ export default async function AppPage({ params }: { params: Promise<{ lang: stri
         locale={lang}
         crumbs={[{ label: "Resources" }, { label: "Get the App" }]}
         title="Get the TBH One app"
-        answer="The TBH One app puts your member dashboard, the Shop and the Media Hub on your phone. It is built for low-end Android phones and patchy data: tasks log offline and sync later, pages stay light, and it runs in five languages. The Android and iPhone apps launch on 10 November 2026; store links appear here on launch day."
+        answer="The TBH One app puts your member dashboard, the Shop and the Media Hub on your phone. It is built for low-end Android phones and patchy data: tasks log offline and sync later, pages stay light, and it runs in five languages. The Android and iPhone apps are coming soon; store links appear here on launch day."
         updated="2026-10-23"
       />
       <Section id="get">
@@ -43,7 +43,7 @@ export default async function AppPage({ params }: { params: Promise<{ lang: stri
         <div style={{ height: 24 }} />
         <FactList
           items={[
-            { label: "Launch", value: "10 November 2026" },
+            { label: "Launch", value: "Coming soon" },
             { label: "Platforms", value: "Android 8.0 and later; iPhone (iOS 15 and later)" },
             { label: "Price", value: "Free" },
             { label: "Languages", value: "English, Pidgin, Yorùbá, Hausa, Igbo" },
@@ -70,7 +70,7 @@ export default async function AppPage({ params }: { params: Promise<{ lang: stri
       <Section narrow>
         <Faq
           items={[
-            { q: "Is there an app download link yet?", a: "Not yet. The apps launch on 10 November 2026. Until then, any link claiming to be the TBH One app is not official — check the Verify page." },
+            { q: "Is there an app download link yet?", a: "Not yet. The apps are coming soon. Until then, any link claiming to be the TBH One app is not official — check the Verify page." },
             { q: "Can I use TBH One without the app?", a: "Yes. Everything in the app also works on this website, including the dashboard, the Shop and the Media Hub." },
             { q: "How much data does it use?", a: "The app is designed for low data use, with a data-saver mode that holds back images and video until you ask for them." },
           ]}

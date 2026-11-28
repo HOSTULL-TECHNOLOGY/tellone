@@ -4,16 +4,12 @@ import Link from "next/link";
 import { Check, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { href, type Locale } from "@/lib/i18n";
-import { localeParams, pageMeta, site } from "@/lib/meta";
+import { localeParams, pageMeta } from "@/lib/meta";
 import { localeOf } from "@/components/participate/pageKit";
-import { Breadcrumbs } from "@/components/ui/Page";
-import { JsonLd } from "@/lib/seo";
-import { WardFinder } from "@/components/careers/WardFinder";
-import { ExitIntent, WardCounter } from "@/components/careers/Recruitment";
-import { StickyApply } from "@/components/careers/StickyApply";
+import { Breadcrumbs, Notice } from "@/components/ui/Page";
 import { CareersContact, CPhoto, WardLeaderInfo } from "@/components/careers/WardLeaderInfo";
 import { careersText } from "@/i18n/careers";
-import { duties, hero, pleaseNote, seo, stickyStrip, WAVE } from "@/data/careers";
+import { hero, seo } from "@/data/careers";
 
 export const generateStaticParams = localeParams;
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -38,32 +34,11 @@ export default async function WardLeadersCareersPage({ params }: { params: Promi
   const L = (p: string) => href(locale, p);
   const t = careersText(locale);
   const apply = L("/careers/ward-leaders/apply");
-  const memberApply = L(`/login?next=${encodeURIComponent("/careers/ward-leaders/apply")}`);
-  const open = WAVE.wards - WAVE.filledSample;
 
-  const jobLd = {
-    "@context": "https://schema.org",
-    "@type": "JobPosting",
-    title: "TBH One Ward Leader (organising role with per-task fees)",
-    description: `<p>${hero.intro}</p><ul>${duties.map(([a, b]) => `<li>${a} ${b}</li>`).join("")}</ul><p>${pleaseNote}</p>`,
-    datePosted: WAVE.opens,
-    validThrough: `${WAVE.closes}T23:59:00+01:00`,
-    employmentType: ["VOLUNTEER", "PART_TIME"],
-    hiringOrganization: { "@type": "Organization", name: site.name, sameAs: Object.values(site.social).filter((u) => u && !u.includes("wa.me")), logo: `${site.url}/brand/tbh-one-logo.png` },
-    jobLocationType: "TELECOMMUTE",
-    applicantLocationRequirements: { "@type": "Country", name: "Nigeria" },
-    jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressCountry: "NG" } },
-    totalJobOpenings: WAVE.wards,
-    baseSalary: { "@type": "MonetaryAmount", currency: "NGN", value: { "@type": "QuantitativeValue", value: 5000, unitText: "Per village meeting (task-based fee, not a salary)" } },
-    directApply: true,
-    url: href(locale, "/careers/ward-leaders"),
-  };
 
 
   return (
     <>
-      <JsonLd data={jobLd} />
-
       {/* 1. Hero */}
       <section className="cw-hero" aria-labelledby="cw-h1">
         <div className="container">
@@ -85,15 +60,12 @@ export default async function WardLeadersCareersPage({ params }: { params: Promi
                 ))}
               </ul>
               <div className="cw-ctas">
-                <Link href={apply} className="btn btn-lg btn-primary">
-                  {t.primary}
+                <Link href={L("/join")} className="btn btn-lg btn-primary">
+                  Join TBH One free
                 </Link>
-                <Link href={memberApply} className="btn btn-lg btn-outline">
-                  {t.secondary}
-                </Link>
-              </div>
-              <div className="cw-counter-box band-green">
-                <WardCounter />
+                <a href="#role" className="btn btn-lg btn-outline">
+                  About the role
+                </a>
               </div>
               <CPhoto name="22-careers-team-village-walk" className="cw-hero-photo" sizes="(min-width: 1050px) 620px, 100vw" eager />
               <p className="cw-trust">
@@ -102,17 +74,18 @@ export default async function WardLeadersCareersPage({ params }: { params: Promi
               <CareersContact />
             </div>
             <div className="cw-hero-finder" id="find-your-ward">
-              <h2 className="cw-finder-title">{t.finder}</h2>
-              <WardFinder applyHref={apply} streetHref={L("/street-leaders")} shareUrl={`${site.domain}/careers`} compact />
+              <h2 className="cw-finder-title">Applications open soon</h2>
+              <Notice tone="info" title="Coming soon">
+                Online applications for ward leaders, with the ward finder for all 8,809 wards, open on the new TBH One member platform soon. Join free now so you are ready to apply.
+              </Notice>
             </div>
           </div>
         </div>
       </section>
 
-      <WardLeaderInfo locale={locale} apply={apply} checkHref="#find-your-ward" finalH2={t.finalH2} />
-
-      <StickyApply href={apply} label={t.primary} text={stickyStrip(open)} />
-      <ExitIntent checkHref="#find-your-ward" />
+      <div id="role">
+        <WardLeaderInfo locale={locale} apply={apply} checkHref={L("/join")} finalH2={t.finalH2} />
+      </div>
     </>
   );
 }

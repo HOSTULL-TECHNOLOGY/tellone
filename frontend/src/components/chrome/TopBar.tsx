@@ -4,7 +4,6 @@ import { href, type Locale } from "@/lib/i18n";
 import type { Dict } from "@/i18n";
 import { LanguageMenu } from "./LanguageMenu";
 import { DisplayPrefs } from "./DisplayPrefs";
-import { CartLink } from "./CartLink";
 import { AccountMenu } from "./Account";
 
 /** Slim bar above the header on every page. Join and Fund stay visible on mobile. */
@@ -30,7 +29,6 @@ export function TopBar({ locale, t }: { locale: Locale; t: Dict }) {
         </div>
         <div className="topbar-right">
           <DisplayPrefs t={t.prefs} />
-          <CartLink to={L("/shop/cart")} label={t.topbar.cart} itemsLabel={t.topbar.cartItems} />
           <AccountMenu loginHref={L("/login")} loginLabel={t.topbar.login} />
           <Link className="btn btn-sm topbar-cta topbar-cta-join" href={L("/join")}>
             {t.topbar.join}

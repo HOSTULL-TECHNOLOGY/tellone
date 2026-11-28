@@ -159,15 +159,6 @@ export function Notice({ tone = "info", title, children }: { tone?: "info" | "wa
   );
 }
 
-/** "Prototype" marker for anything that needs a backend before production. */
-export function PrototypeNote({ children }: { children: ReactNode }) {
-  return (
-    <p className="proto-note">
-      <span className="chip chip-demo">Prototype</span> {children}
-    </p>
-  );
-}
-
 export function CtaBand({ title, text, actions }: { title: string; text?: string; actions: ReactNode }) {
   return (
     <section className="cta-band band-red">

@@ -1,13 +1,10 @@
 import "@/styles/participate.css";
 import Link from "next/link";
-import { Globe2 } from "lucide-react";
 import { localeParams } from "@/lib/meta";
 import { href } from "@/lib/i18n";
 import { localeOf, metaFor } from "@/components/participate/pageKit";
-import { FactList, Faq, Notice, PageHeader, PrototypeNote, Section, Sources } from "@/components/ui/Page";
+import { FactList, Faq, Notice, PageHeader, Section, Sources } from "@/components/ui/Page";
 import { ApplyForm } from "@/components/participate/ApplyForm";
-import { JoinToggle } from "@/components/participate/Toggles";
-import { chapters } from "@/data/opportunities";
 import { PeopleMosaic } from "@/components/PeopleMosaic";
 import { peoplePhotos } from "@/data/photos";
 
@@ -35,7 +32,7 @@ export default async function DiasporaPage({ params }: { params: Promise<{ lang:
             items={[
               { label: "Membership", value: "Free" },
               { label: "Best action", value: "Tell One at home" },
-              { label: "Chapters", value: `${chapters.length} countries listed (demo)` },
+              { label: "Country chapters", value: "Opening soon" },
               { label: "Cash from abroad", value: "Not accepted" },
             ]}
           />
@@ -45,8 +42,8 @@ export default async function DiasporaPage({ params }: { params: Promise<{ lang:
             <Link href={L("/join")} className="btn btn-primary">
               Join free
             </Link>
-            <a href="#chapters" className="btn btn-ghost">
-              Find a chapter
+            <a href="#apply" className="btn btn-ghost">
+              Start or join a chapter
             </a>
           </>
         }
@@ -80,24 +77,10 @@ export default async function DiasporaPage({ params }: { params: Promise<{ lang:
           <PeopleMosaic limit={5} offset={6} />
         </Section>
       )}
-      <Section alt id="chapters" title="Country chapters" intro="Chapters meet online and, where safe and lawful, in person. Joining a chapter saves it to your account so you get its call invites.">
-        <span className="chip chip-demo">Demo data</span>
-        <ul className="rowlist" role="list" style={{ marginTop: "var(--s3)" }}>
-          {chapters.map((c) => (
-            <li key={c.country}>
-              <div>
-                <strong>
-                  <Globe2 size={16} aria-hidden style={{ display: "inline", verticalAlign: "-3px" }} /> {c.country}
-                </strong>
-                <p className="small muted">{c.city}</p>
-              </div>
-              <JoinToggle id={c.country} label={`${c.country} chapter`} storeKey="tbh-chapters" />
-            </li>
-          ))}
-        </ul>
-        <p className="small muted" style={{ marginTop: "var(--s3)" }}>
-          Chapter coordinator contacts are shared privately after you join. TBH One never publishes personal numbers.
-        </p>
+      <Section alt id="chapters" title="Country chapters">
+        <Notice tone="info" title="Coming soon">
+          Country chapters will be listed here once their coordinators are approved. Chapter coordinator contacts are shared privately with members; TBH One never publishes personal numbers.
+        </Notice>
       </Section>
       <Section id="apply" title="Start or join a chapter" intro="No chapter in your city? Tell us and we&apos;ll connect you with other members nearby.">
         <div className="split">
@@ -121,7 +104,6 @@ export default async function DiasporaPage({ params }: { params: Promise<{ lang:
             <Notice tone="warn" title="No cash from abroad">
               TBH One does not accept contributions from outside Nigeria while the rules for foreign funds are reviewed. Please do not send money to anyone claiming to collect for TBH One abroad, and report it on <Link href={L("/report")}>Report a problem</Link>.
             </Notice>
-            <PrototypeNote>Chapter list and sign-ups are demonstration data in this prototype.</PrototypeNote>
           </div>
         </div>
       </Section>

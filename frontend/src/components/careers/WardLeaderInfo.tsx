@@ -3,43 +3,9 @@ import { CalendarDays, Check, ClipboardCheck, HandCoins, Mail, Megaphone, Messag
 import { href, type Locale } from "@/lib/i18n";
 import { site } from "@/config/site";
 import { Faq } from "@/components/ui/Page";
-import { ExampleMonths, RegionChart, ShareRow } from "@/components/careers/Recruitment";
+import { ExampleMonths, ShareRow } from "@/components/careers/Recruitment";
 import { careersPhotos, peoplePhotos } from "@/data/photos";
-import {
-  benefits,
-  boost,
-  contactLine,
-  dutiesNote,
-  dutiesTitle,
-  duties,
-  earnings,
-  earnTitle,
-  faq,
-  finalCta,
-  findWard,
-  first30,
-  howPaidSteps,
-  hubNote,
-  hubRoles,
-  keyDates,
-  lookingFor,
-  months,
-  pleaseNote,
-  quotes,
-  regionsPage,
-  rules,
-  safety,
-  safetyTitle,
-  steps,
-  stepsTitle,
-  supportPage,
-  vision,
-  waLink,
-  WAVE,
-  week,
-  why,
-  whyRegister,
-} from "@/data/careers";
+import { benefits, boost, contactLine, dutiesNote, dutiesTitle, duties, earnings, earnTitle, faq, finalCta, first30, howPaidSteps, hubNote, hubRoles, keyDates, lookingFor, months, pleaseNote, regionsPage, rules, safety, safetyTitle, steps, stepsTitle, supportPage, vision, waLink, week, why, whyRegister } from "@/data/careers";
 
 const dutyIcons = [Users, ClipboardCheck, CalendarDays, HandCoins, Megaphone, ShieldAlert];
 
@@ -99,7 +65,6 @@ export function CareersContact() {
  */
 export function WardLeaderInfo({ locale, apply, checkHref, finalH2 }: { locale: Locale; apply: string; checkHref: string; finalH2: string }) {
   const L = (p: string) => href(locale, p);
-  const open = WAVE.wards - WAVE.filledSample;
   const pageUrl = `https://${site.domain}/careers/ward-leaders`;
   const tel = `tel:${site.contact.tollFreeTel}`;
   const followTotal = vision.platforms.reduce((n, p) => n + p.points, 0) + vision.bonus.points;
@@ -407,49 +372,6 @@ export function WardLeaderInfo({ locale, apply, checkHref, finalH2 }: { locale: 
         </div>
       </section>
 
-      {/* 10. Find your ward */}
-      <section className="section" aria-labelledby="fyw-h">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <p className="cw-kicker">Find your ward</p>
-              <h2 id="fyw-h">{findWard.h2}</h2>
-              <p>{findWard.intro}</p>
-            </div>
-          </div>
-          <ul className="cw-ways" role="list">
-            {findWard.ways.map(([w, how], i) => (
-              <li key={w}>
-                <p className="cw-way-name">{w}</p>
-                <p>{how}</p>
-                <a href={i === 3 ? waLink("WARD ") : checkHref} className="cw-way-btn" {...(i === 3 ? { target: "_blank", rel: "noopener" } : {})}>
-                  {i === 3 ? "Open WhatsApp" : "Use the ward finder"}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <div className="cw-two">
-            <div className="cw-sample-card">
-              <p className="small muted">Result card (sample)</p>
-              <p>{findWard.sample}</p>
-              <p className="cw-sample-ok">{findWard.sampleOpen}</p>
-              <Link href={apply} className="btn btn-primary">
-                {findWard.sampleButton}
-              </Link>
-            </div>
-            <div>
-              <CPhoto name={PH.ward} className="cw-photo-wide" />
-              <p>
-                <strong>If it's taken:</strong> {findWard.taken}
-              </p>
-              <p className="small muted">
-                <strong>Note:</strong> {findWard.note}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* 11. Places by region */}
       <section className="section section-alt" aria-labelledby="reg-h">
         <div className="container">
@@ -460,7 +382,6 @@ export function WardLeaderInfo({ locale, apply, checkHref, finalH2 }: { locale: 
               <p>{regionsPage.intro}</p>
             </div>
           </div>
-          <RegionChart checkHref={checkHref} />
           <div className="cw-two">
             <div>
               <h3 className="cw-h3">{regionsPage.decidedTitle}</h3>
@@ -542,20 +463,6 @@ export function WardLeaderInfo({ locale, apply, checkHref, finalH2 }: { locale: 
               </div>
             </div>
             <div className="cw-boost-side">
-              <div className="cw-box band-green">
-                <p className="cw-box-k">Meter (sample)</p>
-                <div className="vm-meter" aria-hidden>
-                  <span className="vm-fill" style={{ width: "38%" }} />
-                  {[25, 50, 75].map((m) => (
-                    <i key={m} style={{ left: `${m}%` }} />
-                  ))}
-                  <b>38</b>
-                </div>
-                <p>{boost.sample}</p>
-                <p className="small">
-                  <strong>Levels:</strong> {boost.levels}
-                </p>
-              </div>
               <p>{boost.everyone}</p>
               <p>
                 <strong>How we choose:</strong> {boost.choose}
@@ -628,34 +535,6 @@ export function WardLeaderInfo({ locale, apply, checkHref, finalH2 }: { locale: 
         </div>
       </section>
 
-      {/* 14. Hear from people like you */}
-      <section className="section" aria-labelledby="quotes-h">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <p className="cw-kicker">Hear from people like you</p>
-              <h2 id="quotes-h">{quotes.h2}</h2>
-            </div>
-          </div>
-          <ul className="cw-quotes" role="list">
-            {quotes.items.map(([q, by], i) => (
-              <li key={by} className={i % 2 ? "" : "band-green"}>
-                <span className="cw-quote-head">
-                  <span className="cw-avatar" aria-hidden>
-                    {by.charAt(0)}
-                  </span>
-                  <span className="chip chip-demo">Sample</span>
-                </span>
-                <blockquote>
-                  <p>“{q}”</p>
-                </blockquote>
-                <p className="small">— {by}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       {/* 15. Safety, trust and fairness */}
       <section className="section band-red" aria-labelledby="safe-h">
         <div className="container cw-safety">
@@ -710,7 +589,7 @@ export function WardLeaderInfo({ locale, apply, checkHref, finalH2 }: { locale: 
         <CPhoto name={PH.final} className="cw-final-bg" sizes="100vw" />
         <div className="container">
           <h2 id="final-h">{finalH2}</h2>
-          <p>{finalCta.copy(open)}</p>
+          <p>Ward leader applications open on the new TBH One member platform soon. Join free now so you are ready to apply.</p>
           <div className="cw-ctas">
             <Link href={apply} className="btn btn-lg cw-btn-primary">
               {finalCta.primary}

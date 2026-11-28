@@ -6,7 +6,7 @@ const en = {
   },
   common: {
     demo: "Demo data",
-    demoTitle: "Sample figure for review. Live data replaces it at launch.",
+    demoTitle: "Sample figure, not live data.",
     learnMore: "Learn more",
     viewAll: "View all",
     draftNotice:
@@ -201,7 +201,7 @@ const en = {
     enter: "Enter today’s giveaway",
     rules: "Rules and draw method",
     winner: "Yesterday’s winner",
-    noWinner: "The first draw takes place after launch on 9 November 2026. Winners are published here with the draw record.",
+    noWinner: "No draw has taken place: the giveaway is not open yet. Winners will be published here with the draw record.",
     closes: "Entries close at 11:59 pm",
     ended: "The daily giveaway has ended for the campaign period.",
   },
@@ -289,7 +289,7 @@ const en = {
     f1: "Log tasks offline and sync when signal returns",
     f2: "Track Impact Points, rewards and funded projects",
     f3: "Shop merch and redeem member coupons",
-    badgePending: "Store links go live with the app launch on 10 November 2026.",
+    badgePending: "The apps are coming soon. Until then, use this website on your phone.",
     googlePlay: "Get it on Google Play",
     appStore: "Download on the App Store",
     more: "About the app",
@@ -327,7 +327,7 @@ const en = {
     utility: "Quick links",
     legal: "Legal",
     social: "Official accounts",
-    socialPending: "Official accounts listed at launch",
+    socialPending: "Check official accounts on the Verify page",
   },
   quick: {
     label: "Quick actions",
@@ -345,7 +345,7 @@ const en = {
     aiText: "Instant answers about the movement, membership, projects and voting. Automated assistant.",
     waTitle: "Continue on WhatsApp",
     waText: "Talk to a person on the official TBH One WhatsApp line.",
-    waPending: "The official WhatsApp line opens on 9 November 2026.",
+    waPending: "The official WhatsApp line is listed on the Verify page.",
     difference: "The AI answers common questions instantly. WhatsApp connects you to the TBH One support team.",
     aiIntro:
       "Hello — I’m the TBH One AI assistant, an automated program, not a person. I answer from TBH One’s published information. Please don’t share passwords, card details or your voter’s card number.",

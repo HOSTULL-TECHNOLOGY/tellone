@@ -2,66 +2,36 @@ import Link from "next/link";
 import { Hashtag } from "@/components/ui/Hashtag";
 import { notFound } from "next/navigation";
 import {
-  Award, BadgeCheck, BookOpen, Briefcase, CalendarDays, CalendarPlus, Clapperboard, Gift, GraduationCap, HandHeart, Handshake,
+  Award, BadgeCheck, Briefcase, Clapperboard, Gift, GraduationCap, HandHeart, Handshake,
   Images, MapPin, Megaphone, Radio, Shield, ShieldAlert, Smartphone, Store, Tag, Ticket, Tv, Users, Wifi,
 } from "lucide-react";
 import "@/styles/home.css";
 import "@/styles/careers.css";
 import { getDict } from "@/i18n";
 import { href, isLocale, type Locale } from "@/lib/i18n";
-import { DEMO_MODE, site } from "@/config/site";
-import { phaseAt, promotionsAllowed } from "@/lib/campaign";
+import { site, socialLabels } from "@/config/site";
 import { timeline, timelineSources } from "@/data/timeline";
-import { articles, couponDemo, events, giveawayDemo, leaderboard } from "@/data/demo";
-import { memberPrice, productBySlug, type Product } from "@/data/shop";
-import { ProductMedia } from "@/components/shop/ProductPhoto";
 
-// Homepage picks from the shop catalogue so photos, prices and links always match the shop.
-const featured = ["tbh-one-tagline-t-shirt", "hoodie-the-nigeria-we-want", "tbh-one-cap", "tote-obi-kwankwaso-2027"]
-  .map(productBySlug)
-  .filter((p): p is Product => !!p);
-import { formatDate, formatNaira } from "@/lib/format";
-import { icsDataUri } from "@/lib/ics";
 import { Hero } from "@/components/home/Hero";
 import { CandidatePortrait } from "@/components/CandidatePortrait";
-import { NewsArt } from "@/components/NewsArt";
-import { memberStories } from "@/data/stories";
-import { ReachExplorer } from "@/components/home/ReachExplorer";
 import { VideoCard } from "@/components/home/VideoCard";
-import { SocialFeed } from "@/components/home/SocialFeed";
 import { videos } from "@/data/videos";
-import { EventCalendarArt } from "@/components/home/EventCalendarArt";
 import { AppScreens, appScreensCaption } from "@/components/AppScreens";
-import { diasporaChapters } from "@/data/presence";
-import { states } from "@/data/states";
 import { HomeProjects } from "@/components/participate/LiveProjects";
 import { PeopleMosaic } from "@/components/PeopleMosaic";
 import { peoplePhotos } from "@/data/photos";
 import { LiveBlock } from "@/components/home/LiveBlock";
-import { WardCounter } from "@/components/careers/Recruitment";
-import { headlines, WAVE } from "@/data/careers";
-import { ConnectForm } from "@/components/home/ConnectForm";
-import { AddToCartButton } from "@/components/ui/AddToCartButton";
 import { StoreBadges } from "@/components/ui/StoreBadges";
 import { JsonLd, organizationLd, websiteLd } from "@/lib/seo";
 
 export const revalidate = 300;
 
-function Demo({ t }: { t: ReturnType<typeof getDict> }) {
-  if (!DEMO_MODE) return null;
-  return (
-    <span className="chip chip-demo" title={t.common.demoTitle}>
-      {t.common.demo}
-    </span>
-  );
-}
-
-function Head({ id, title, intro, action, demo }: { id: string; title: string; intro?: string; action?: React.ReactNode; demo?: React.ReactNode }) {
+function Head({ id, title, intro, action }: { id: string; title: string; intro?: string; action?: React.ReactNode }) {
   return (
     <div className="section-head">
       <div>
         <h2 id={id}>
-          {title} {demo}
+          {title}
         </h2>
         {intro && <p>{intro}</p>}
       </div>
@@ -76,8 +46,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const locale = lang as Locale;
   const t = getDict(locale);
   const L = (p: string) => href(locale, p);
-  const phase = phaseAt();
-  const promos = promotionsAllowed(phase);
   const today = new Date().toISOString().slice(0, 10);
   const benefitIcons = [GraduationCap, Briefcase, Store, Gift, Wifi, Ticket, Tag, Users, Handshake];
 
@@ -87,24 +55,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
       {/* 1 — Hero */}
       <Hero t={t} locale={locale} joinHref={L("/join")} fundHref={L("/projects")} frameworkHref={L("/framework")} candidatesHref={L("/candidates")} />
-
-      {/* 1b — Ward leader recruitment band, shown until wave 1 closes (Careers document: "Where the page is promoted") */}
-      {Date.now() < Date.parse(`${WAVE.closes}T23:59:59+01:00`) && (
-        <section className="cw-homeband band-red" aria-labelledby="cw-band-h">
-          <div className="container cw-homeband-row">
-            <div>
-              <p className="cw-eyebrow cw-eyebrow-inv">We’re Hiring Ward Leaders</p>
-              <h2 id="cw-band-h">{headlines.b}</h2>
-              <WardCounter variant="band" />
-            </div>
-            <div className="cw-homeband-ctas">
-              <Link href={L("/careers/ward-leaders/apply")} className="btn btn-lg cw-btn-primary">
-                Apply
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* 2 — Theme song: the sticky player under the header on every page (components/chrome/StickyPlayer) */}
 
@@ -227,24 +177,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       {/* 6 — Live member count */}
       <section className="section band-red" aria-labelledby="live-h">
         <div className="container">
-          <Head id="live-h" title={t.live.title} demo={<Demo t={t} />} />
+          <Head id="live-h" title={t.live.title} />
           <LiveBlock t={t} joinHref={L("/join")} transparencyHref={L("/transparency")} wardsHref={L("/careers/ward-leaders#find-your-ward")} />
-        </div>
-      </section>
-
-      {/* 6b — Where TBH One is active: every state and diaspora chapter */}
-      <section className="section reach-sec" aria-labelledby="reach-h">
-        <div className="container">
-          <div className="reach-head">
-            <h2 id="reach-h">
-              Active across 36 states, the FCT and {diasporaChapters.length} countries, and <em>growing.</em>
-            </h2>
-            <p>TBH One is organised ward by ward across Nigeria, with diaspora chapters telling one at home. Click any country to explore, or click Nigeria to drill into states.</p>
-          </div>
-          <ReachExplorer stateHref={Object.fromEntries(states.map((st) => [st.slug, L(`/states/${st.slug}`)]))} statesHref={L("/states")} diasporaHref={L("/diaspora")} />
-          <p className="reach-credit">
-            Map: <a href="https://github.com/VictorCazanave/svg-maps" rel="noopener">svg-maps</a> after <a href="https://mapsvg.com/maps/nigeria" rel="noopener">MapSVG</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a>.
-          </p>
         </div>
       </section>
 
@@ -289,134 +223,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             ))}
             .
           </p>
-        </div>
-      </section>
-
-      {/* 9 — Event calendar */}
-      <section className="section" aria-labelledby="ev-h">
-        <div className="container">
-          <Head id="ev-h" title={t.events.title} intro={t.events.intro} demo={<Demo t={t} />} action={<Link href={L("/events")}>{t.events.all}</Link>} />
-          <div className="ev-wrap">
-          <div className="ev-photo">
-            <EventCalendarArt events={events} />
-          </div>
-          <ul className="ev-list" role="list">
-            {events.map((e) => {
-              const d = new Date(e.start);
-              return (
-                <li key={e.slug} className="ev">
-                  <div className="ev-date" aria-hidden>
-                    <span>{d.toLocaleString("en-GB", { month: "short", timeZone: "Africa/Lagos" })}</span>
-                    <strong>{d.toLocaleString("en-GB", { day: "numeric", timeZone: "Africa/Lagos" })}</strong>
-                  </div>
-                  <div className="ev-body">
-                    <span className="chip">{e.category}</span>
-                    <h3>
-                      <Link href={L(`/events/${e.slug}`)}>{e.title}</Link>
-                    </h3>
-                    <p className="ev-meta">
-                      <CalendarDays size={16} aria-hidden /> {formatDate(e.start, true)} WAT
-                    </p>
-                    <p className="ev-meta">
-                      <MapPin size={16} aria-hidden /> {e.place}
-                    </p>
-                    <p className="ev-meta small muted">
-                      {t.events.organiser}: {e.organiser}
-                    </p>
-                  </div>
-                  <div className="ev-actions">
-                    <Link href={L(`/events/${e.slug}#rsvp`)} className="btn btn-primary btn-sm">
-                      {t.events.rsvp}
-                    </Link>
-                    <a href={icsDataUri(e)} download={`${e.slug}.ics`} className="btn btn-ghost btn-sm">
-                      <CalendarPlus size={16} aria-hidden /> {t.events.addToCalendar}
-                    </a>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* 10 — Daily giveaway */}
-      <section className="section gv-sec" aria-labelledby="gv-h">
-        <div className="container gv">
-          <div className="stack">
-            <h2 id="gv-h">{t.giveaway.title}</h2>
-            <p className="lead">{promos ? t.giveaway.intro : t.giveaway.ended}</p>
-            <p className="small muted">{t.giveaway.noWinner}</p>
-          </div>
-          {promos && (
-            <div className="gv-card bubble bubble-thin band-red">
-              <p className="gv-label">
-                {t.giveaway.todayPrize} <Demo t={t} />
-              </p>
-              <p className="gv-prize">{giveawayDemo.prize}</p>
-              <p className="small muted">
-                {giveawayDemo.sponsor}. {t.giveaway.closes}.
-              </p>
-              <div className="gv-actions">
-                <Link href={L("/giveaway#enter")} className="btn btn-primary">
-                  <Gift size={18} aria-hidden /> {t.giveaway.enter}
-                </Link>
-                <Link href={L("/giveaway#rules")}>{t.giveaway.rules}</Link>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* 11 — Shop */}
-      <section className="section" aria-labelledby="shop-h">
-        <div className="container">
-          <Head id="shop-h" title={t.shop.title} intro={promos ? t.shop.intro : t.shop.paused} demo={<Demo t={t} />} action={<Link href={L("/shop")}>{t.shop.visit}</Link>} />
-          <div className="shop-grid">
-            {featured.map((p) => (
-              <article key={p.slug} className="prod">
-                <Link href={L(`/shop/p/${p.slug}`)} className="prod-img" aria-label={p.name}>
-                  <ProductMedia p={p} decorative sizes="(min-width: 1024px) 25vw, 50vw" />
-                </Link>
-                <div className="prod-body">
-                  <h3>
-                    <Link href={L(`/shop/p/${p.slug}`)}>{p.name}</Link>
-                  </h3>
-                  <p className="prod-price">
-                    {formatNaira(p.price)}
-                    <span className="small muted">
-                      {" "}
-                      · {t.shop.memberPrice} {formatNaira(memberPrice(p.price))}
-                    </span>
-                  </p>
-                  {(p.sizes?.length ?? 0) > 1 || (p.colours?.length ?? 0) > 1 ? (
-                    // Items with a size or colour to pick go to the product page instead of adding blind
-                    <Link className="btn btn-outline btn-sm" href={L(`/shop/p/${p.slug}`)}>
-                      {(p.sizes?.length ?? 0) > 1 ? t.shop.chooseSize : t.shop.chooseColour}
-                    </Link>
-                  ) : (
-                    <AddToCartButton slug={p.slug} name={p.name} price={p.price} label={t.shop.addToCart} disabled={p.stock <= 0} />
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-          {promos && (
-            <div className="shop-extras">
-              <div className="coupon">
-                <Tag size={20} aria-hidden />
-                <div>
-                  <p className="small muted">{t.shop.coupon}</p>
-                  <p>
-                    <code>{couponDemo.code}</code> — {couponDemo.text}
-                  </p>
-                </div>
-              </div>
-              <Link href={L("/shop/offers")} className="btn btn-outline">
-                {t.shop.offers}
-              </Link>
-            </div>
-          )}
         </div>
       </section>
 
@@ -466,71 +272,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
-      {/* 14 — Impact Points leaderboard */}
-      <section className="section band-green" aria-labelledby="lb-h">
-        <div className="container lb">
-          <div className="stack">
-            <h2 id="lb-h">
-              {t.leaderboard.title} <Demo t={t} />
-            </h2>
-            <p className="muted">{t.leaderboard.intro}</p>
-            <Link href={L("/rewards")} className="btn btn-outline">
-              <Award size={18} aria-hidden /> {t.leaderboard.how}
-            </Link>
-          </div>
-          <table className="lb-table">
-            <caption className="sr-only">{t.leaderboard.title}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{t.leaderboard.rank}</th>
-                <th scope="col">{t.leaderboard.member}</th>
-                <th scope="col">{t.leaderboard.state}</th>
-                <th scope="col" className="num">
-                  {t.leaderboard.points}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {leaderboard.map((r, i) => (
-                <tr key={r.firstName}>
-                  <td>{i + 1}</td>
-                  <td>{r.firstName}</td>
-                  <td>{r.state}</td>
-                  <td className="num">{r.points.toLocaleString("en-NG")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* 15 — People speak (no fabricated testimonials) */}
-      <section className="section photo-side photo-side-ppl" aria-labelledby="ppl-h">
-        <div className="container">
-          <Head id="ppl-h" title={t.people.title} intro="Members telling one, bringing one and helping one." demo={<Demo t={t} />} action={<Link href={L("/support?topic=story")}>{t.people.share}</Link>} />
-          <ul className="story-grid" role="list">
-            {memberStories.map((st, i) => (
-              <li key={st.name} className={`story-card ${i % 3 === 1 ? "band-red" : "band-green"}`}>
-                <p className="story-action">{st.action}</p>
-                <blockquote>
-                  <p>“{st.quote}”</p>
-                </blockquote>
-                <p className="story-who">
-                  <span className="story-avatar" aria-hidden>
-                    {st.name[0]}
-                  </span>
-                  <span>
-                    <strong>{st.name}</strong>, {st.place}
-                    <span className="story-role">{st.role}</span>
-                  </span>
-                </p>
-              </li>
-            ))}
-          </ul>
-          <p className="small muted story-note">Sample stories written for this prototype. Real member stories are published only with the member’s written consent.</p>
-        </div>
-      </section>
-
       {/* 16 — Media Hub */}
       <section className="section band-green" aria-labelledby="media-h">
         <div className="container">
@@ -558,53 +299,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             </div>
             <p className="small muted media-note">Videos play from YouTube. TBH One does not own them; each belongs to the channel that published it.</p>
           </div>
-        </div>
-      </section>
-
-      {/* 17 — Blog & News */}
-      <section className="section" aria-labelledby="news-h">
-        <div className="container">
-          <Head id="news-h" title={t.news.title} demo={<Demo t={t} />} action={<Link href={L("/news")}>{t.news.all}</Link>} />
-          <div className="news-grid">
-            {articles.map((a) => (
-              <article key={a.slug} className="news">
-                <Link href={L(`/news/${a.slug}`)} className="news-img" tabIndex={-1} aria-hidden>
-                  <NewsArt slug={a.slug} />
-                </Link>
-                <p className="news-cat small">{a.category}</p>
-                <h3>
-                  <Link href={L(`/news/${a.slug}`)}>{a.title}</Link>
-                </h3>
-                <p className="muted">{a.excerpt}</p>
-                <p className="small muted">
-                  {t.news.by} <Link href={L("/news/author/tbh-one-editorial-desk")}>{a.author}</Link> · <time dateTime={a.date}>{formatDate(a.date)}</time>
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 18 — Social feed */}
-      <section className="section band-red" aria-labelledby="soc-h">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <h2 id="soc-h">
-                {t.social.title} <span className="chip chip-demo">Sample posts</span>
-              </h2>
-              <p>Instagram, X and TikTok. The official handles go on the Verify page at launch; until then these are sample posts made from the campaign’s own posters, photos and messages.</p>
-            </div>
-            <Link href={L("/verify")} className="btn btn-outline">
-              <BadgeCheck size={18} aria-hidden /> {t.social.verify}
-            </Link>
-          </div>
-          <SocialFeed verifyHref={L("/verify")} />
-          <p className="soc-tags">
-            {site.hashtags.map((h) => (
-              <Hashtag key={h} tag={h} />
-            ))}
-          </p>
         </div>
       </section>
 
@@ -660,11 +354,19 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <div className="stack">
             <h2 id="con-h">{t.connect.title}</h2>
             <p className="muted">{t.connect.intro}</p>
-            <p className="small muted">
-              <BookOpen size={14} aria-hidden style={{ display: "inline", verticalAlign: "-2px" }} /> NDPA 2023 — consent recorded per purpose; opt out any time.
-            </p>
+            <p className="small muted">Follow {site.handle} on every platform for updates. Check any account claiming to be TBH One on the <Link href={L("/verify")}>Verify page</Link>.</p>
           </div>
-          <ConnectForm t={t.connect} privacyHref={L("/privacy")} whatsappHref={L("/whatsapp")} />
+          <ul className="connect-links" role="list">
+            {(Object.keys(site.social) as (keyof typeof site.social)[])
+              .filter((k) => site.social[k])
+              .map((k) => (
+                <li key={k}>
+                  <a href={site.social[k]!} target="_blank" rel="noopener" className="btn btn-outline btn-sm">
+                    {socialLabels[k]}
+                  </a>
+                </li>
+              ))}
+          </ul>
         </div>
       </section>
     </>

@@ -4,8 +4,7 @@ import "@/styles/content.css";
 import { href, isLocale, type Locale } from "@/lib/i18n";
 import { localeParams, pageMeta, site } from "@/lib/meta";
 import { socialLabels } from "@/config/site";
-import { CtaBand, Notice, PageHeader, PrototypeNote, Section } from "@/components/ui/Page";
-import { LeaderIdCheck } from "@/components/content/LeaderIdCheck";
+import { CtaBand, Notice, PageHeader, Section } from "@/components/ui/Page";
 
 export const generateStaticParams = localeParams;
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
@@ -57,8 +56,9 @@ export default async function VerifyPage({ params }: { params: Promise<{ lang: s
         </p>
       </Section>
       <Section id="leader" title="Check a leader ID" alt narrow>
-        <LeaderIdCheck />
-        <PrototypeNote>The register is demonstration data. Try TBH-LDR-00042 (valid), TBH-LDR-00388 (suspended) or TBH-LDR-99999 (unknown).</PrototypeNote>
+        <Notice tone="info" title="Coming soon">
+          Leader IDs are issued after vetting and training. The online check opens when the first leaders are approved. Until then, nobody can show you a valid TBH One leader ID: if someone claims to be a leader and asks for money, please report it.
+        </Notice>
       </Section>
       <Section id="rules" title="Three rules that keep you safe" narrow>
         <Notice tone="warn">

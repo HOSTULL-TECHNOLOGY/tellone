@@ -27,7 +27,7 @@ export default async function StreetActivationGuide({ params }: { params: Promis
       />
       <Section narrow title="1. Recruit your street leaders">
         <ul className="cw-list">
-          <li>Aim for one street leader per street: about 50 in an average ward. Wave 1 street leader places open to the public on Monday 23 November 2026.</li>
+          <li>Aim for one street leader per street: about 50 in an average ward. Members apply for the street leader role from their member dashboard.</li>
           <li>A street leader lives on the street they lead, is 18 or over, and signs the Code of Conduct.</li>
           <li>Meet each applicant in person with another leader present, check their ID, and endorse only people you know or who are vouched for locally.</li>
           <li>Never ask how anyone plans to vote, and never ask for a PVC number or polling unit.</li>

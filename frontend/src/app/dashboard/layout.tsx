@@ -3,6 +3,7 @@ import "../globals.css";
 import "@/styles/chrome.css";
 import "@/styles/ui.css";
 import "@/styles/dashboard.css";
+import "@/styles/dash-field.css";
 import { themeBootScript } from "@/lib/prefs";
 import { FileModeShim } from "@/components/FileModeShim";
 import { ServiceWorker } from "@/components/ServiceWorker";

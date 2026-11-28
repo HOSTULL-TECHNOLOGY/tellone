@@ -108,7 +108,7 @@ export const knowledge: KnowledgeEntry[] = [
     id: "contact",
     keywords: ["contact", "talk", "human", "person", "phone", "whatsapp", "call"],
     answer:
-      "You can reach the TBH One support team through the Contact page. The official WhatsApp line and toll-free number open at launch on 9 November 2026 and will be listed on the Verify page.",
+      "You can reach the TBH One team through the Contact page, by email, on the official WhatsApp line or on the free phone line. All official numbers and accounts are listed on the Verify page.",
     links: [{ label: "Contact", path: "/contact" }, { label: "Verify Official Channels", path: "/verify" }],
   },
 ];

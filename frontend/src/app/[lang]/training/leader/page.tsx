@@ -4,8 +4,7 @@ import Link from "next/link";
 import { localeParams } from "@/lib/meta";
 import { href } from "@/lib/i18n";
 import { localeOf, metaFor } from "@/components/participate/pageKit";
-import { FactList, PageHeader, Section } from "@/components/ui/Page";
-import { LeaderTraining } from "@/components/careers/LeaderTraining";
+import { FactList, Notice, PageHeader, Section } from "@/components/ui/Page";
 import { site } from "@/config/site";
 
 export const generateStaticParams = localeParams;
@@ -25,7 +24,9 @@ export default async function LeaderTrainingPage({ params }: { params: Promise<{
         aside={<FactList cols={1} items={[{ label: "Length", value: "2 hours (4 modules)" }, { label: "Cost", value: "Free" }, { label: "Format", value: "Online, or at your state session" }, { label: "Help", value: `${site.contact.tollFree} (free, 24 hours)` }]} />}
       />
       <Section narrow title="Your modules">
-        <LeaderTraining />
+        <Notice tone="info" title="Opens for approved ward leaders">
+          The training opens on the member platform for each ward leader once their application is approved. Finishing it, and signing the Code of Conduct, comes before a verified leader ID is issued.
+        </Notice>
         <p className="small muted" style={{ marginTop: "var(--s4)" }}>
           Before you start recruiting, read the <Link href={L("/street-activation-guide")}>Street Activation Guide</Link> and the <Link href={L("/code-of-conduct")}>Code of Conduct</Link>.
         </p>

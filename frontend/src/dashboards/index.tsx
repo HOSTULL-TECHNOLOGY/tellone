@@ -1,0 +1,36 @@
+import type { ComponentType } from "react";
+import type { RoleKey } from "@/data/roles";
+import MemberDashboard from "./member";
+import { PendingDashboard } from "./pending";
+
+/** A server-side wrapper that renders the (client) "being connected" dashboard for one role. */
+function pending(role: RoleKey): ComponentType<{ section: string }> {
+  function Pending({ section }: { section: string }) {
+    return <PendingDashboard role={role} section={section} />;
+  }
+  Pending.displayName = `Pending(${role})`;
+  return Pending;
+}
+
+/**
+ * One component per role. The member dashboard runs on the TBH One API. The others are not connected yet, so they show
+ * an honest "being connected" screen instead of sample data; each is replaced by a real dashboard as its tools go live.
+ */
+export const dashboards: Record<RoleKey, ComponentType<{ section: string }>> = {
+  "member": MemberDashboard,
+  "street-leader": pending("street-leader"),
+  "ward-leader": pending("ward-leader"),
+  "state-coordinator": pending("state-coordinator"),
+  "country-coordinator": pending("country-coordinator"),
+  "creator": pending("creator"),
+  "vendor": pending("vendor"),
+  "aspirant": pending("aspirant"),
+  "national": pending("national"),
+  "finance": pending("finance"),
+  "safeguarding": pending("safeguarding"),
+  "dpo": pending("dpo"),
+  "call-centre": pending("call-centre"),
+  "shopper": pending("shopper"),
+  "shop-ops": pending("shop-ops"),
+  "delivery": pending("delivery"),
+};
