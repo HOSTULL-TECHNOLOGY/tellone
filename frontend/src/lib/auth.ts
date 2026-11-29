@@ -243,8 +243,16 @@ export function useSession() {
 }
 
 /** Where to go after signing in: ?next= (same-site paths only), else the member's first dashboard. */
-export function afterSignInPath(user: AccountUser, twoFactorRequired: boolean): string {
+/**
+ * The ?next= address to return to after signing in, only if it is a plain path on this site (no other host, no
+ * spaces or odd characters); otherwise null, and the caller sends the member to their own dashboard.
+ */
+export function safeNext(): string | null {
   const n = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("next") : null;
-  const next = n && n.startsWith("/") && !n.startsWith("//") ? n : `/dashboard/${primaryRole(user.roles)}`;
+  return n && /^\/(?!\/)[A-Za-z0-9\-._~/?=&%]*$/.test(n) ? n : null;
+}
+
+export function afterSignInPath(user: AccountUser, twoFactorRequired: boolean): string {
+  const next = safeNext() ?? `/dashboard/${primaryRole(user.roles)}`;
   return twoFactorRequired ? `/login/2fa?next=${encodeURIComponent(next)}` : next;
 }
