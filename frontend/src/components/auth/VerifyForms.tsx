@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SubmitButton, TextField } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Page";
-import { readSession, currentUser, sendTwoFactor, signOut, verifyTwoFactor } from "@/lib/auth";
+import { readSession, currentUser, safeNext, sendTwoFactor, signOut, verifyTwoFactor } from "@/lib/auth";
 import { ApiError, errorMessage, publicConfig } from "@/lib/api";
 import { go } from "@/lib/navigate";
 import { PhoneOtp } from "./LoginForm";
@@ -35,8 +35,8 @@ export function CodeVerifyForm({ loginHref = "/login" }: { loginHref?: string })
 }
 
 function nextAfterTwoFactor(): string {
-  const n = new URLSearchParams(window.location.search).get("next");
-  if (n && n.startsWith("/") && !n.startsWith("//")) return n;
+  const n = safeNext();
+  if (n) return n;
   const s = readSession();
   return s ? `/dashboard/${s.activeRole}` : "/dashboard";
 }

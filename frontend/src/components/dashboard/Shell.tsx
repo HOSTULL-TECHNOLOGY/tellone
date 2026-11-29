@@ -40,7 +40,7 @@ export function DashboardShell({ role, section, children }: { role: RoleKey; sec
   if (!session || !user) {
     return (
       <Gate title="Sign in to continue" text={`The ${r.label} dashboard is only available to signed-in accounts with that role.`}>
-        <Link className="btn btn-primary" href={`/login?next=${encodeURIComponent(dash(role, section))} prefetch={false}`}>
+        <Link className="btn btn-primary" href={`/login?next=${encodeURIComponent(dash(role, section))}`} prefetch={false}>
           Sign in
         </Link>
         <Link className="btn btn-ghost" href="/" prefetch={false}>
