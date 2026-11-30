@@ -1,6 +1,12 @@
 <?php
 
 return [
+    // Paystack (online project contributions). Keys come from the Paystack dashboard into the server's .env only.
+    // Without PAYSTACK_SECRET_KEY online payments stay switched off (the site says so). sk_test_… = test mode.
+    'paystack' => [
+        'secret' => env('PAYSTACK_SECRET_KEY'),
+        'base_url' => env('PAYSTACK_BASE_URL', 'https://api.paystack.co'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

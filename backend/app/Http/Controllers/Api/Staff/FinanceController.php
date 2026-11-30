@@ -26,7 +26,7 @@ class FinanceController
             'contributor_name' => $c->contributor_name, 'contributor_email' => $c->contributor_email, 'contributor_phone' => $c->contributor_phone,
             'amount_naira' => (int) $c->amount_naira, 'method' => $c->method, 'source_country' => $c->source_country, 'received_on' => $c->received_on,
             'provider_ref' => $c->provider_ref, 'status' => $c->status, 'hold_reason' => $c->hold_reason, 'notes' => $c->notes,
-            'recorded_by' => User::find($c->recorded_by_id)?->first_name, 'cleared_by' => $c->cleared_by_id ? User::find($c->cleared_by_id)?->first_name : null,
+            'recorded_by' => (int) $c->recorded_by_id === 0 ? 'Online payment (Paystack)' : User::find($c->recorded_by_id)?->first_name, 'cleared_by' => $c->cleared_by_id ? User::find($c->cleared_by_id)?->first_name : null,
             'decision_note' => $c->decision_note, 'created_at' => $c->created_at,
         ];
     }
@@ -56,16 +56,7 @@ class FinanceController
         $country = strtoupper($d['source_country']);
         $email = strtolower(trim($d['contributor_email'] ?? '')) ?: null;
         $phone = Phone::normalise($d['contributor_phone'] ?? null);
-        $month = substr($d['received_on'], 0, 7);
-        $sameMonth = (int) DB::table('contributions')->where('received_on', 'like', $month.'%')->whereNotIn('status', ['rejected'])
-            ->where(fn ($w) => $w->when($email, fn ($q) => $q->orWhere('contributor_email', $email))->when($phone, fn ($q) => $q->orWhere('contributor_phone', $phone)))->sum('amount_naira');
-        $total = $sameMonth + $d['amount_naira'];
-        $hold = match (true) {
-            $country !== 'NG' => 'foreign_source',
-            $total >= config('projects.legal_review_naira') => 'legal_review',
-            $total >= config('projects.id_check_naira') => 'id_source_check',
-            default => null,
-        };
+        $hold = \App\Support\ContributionRules::holdReason($email, $phone, $country, (int) $d['amount_naira'], $d['received_on']);
         $ref = 'TBH-C-'.Str::upper(Str::random(8));
         $id = DB::table('contributions')->insertGetId([
             'reference' => $ref, 'project_id' => $d['project_id'], 'contributor_name' => trim($d['contributor_name']), 'contributor_email' => $email, 'contributor_phone' => $phone,

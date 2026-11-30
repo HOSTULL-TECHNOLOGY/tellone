@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ContentController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\OtpController;
+use App\Http\Controllers\Api\PaymentsController;
 use App\Http\Controllers\Api\Admin\ContentAdminController;
 use App\Http\Controllers\Api\Admin\ProjectsAdminController;
 use App\Http\Controllers\Api\Admin\RolesAdminController;
@@ -40,6 +41,10 @@ Route::prefix('v1')->group(function () {
     Route::get('projects', [ProjectsController::class, 'index']);
     Route::get('projects/{slug}', [ProjectsController::class, 'show']);
     Route::get('transparency/summary', [ProjectsController::class, 'transparency']);
+    // Online contributions (Paystack): start a checkout, check a payment, Paystack's signed webhook
+    Route::post('projects/{slug}/pay', [PaymentsController::class, 'start'])->middleware('throttle:pay');
+    Route::get('payments/{reference}', [PaymentsController::class, 'status'])->middleware('throttle:pay-status');
+    Route::post('paystack/webhook', [PaymentsController::class, 'webhook']);
     // Public news and events (published only)
     Route::get('articles', [ContentController::class, 'articles']);
     Route::get('articles/{slug}', [ContentController::class, 'showArticle']);

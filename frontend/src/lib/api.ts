@@ -95,7 +95,7 @@ export function errorMessage(e: unknown): string {
 }
 
 /** Public settings the site reads at runtime (GET /config): whether SMS sign-in is on, campaign phase. Cached per page view. */
-export type PublicConfig = { sms_enabled: boolean; registration_open: boolean; privacy_version: string; campaign: { phase: string; promotions_allowed: boolean; cutoff: string } };
+export type PublicConfig = { sms_enabled: boolean; registration_open: boolean; privacy_version: string; campaign: { phase: string; promotions_allowed: boolean; cutoff: string }; online_payments?: { enabled: boolean; mode: "test" | "live" | null; min_naira: number; max_naira: number } };
 let configPromise: Promise<PublicConfig | null> | null = null;
 export function publicConfig(): Promise<PublicConfig | null> {
   configPromise ??= api<PublicConfig>("/config", { token: null }).catch(() => {

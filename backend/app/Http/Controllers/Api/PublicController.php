@@ -20,6 +20,8 @@ class PublicController
             // true only when SMS_ENABLED=true AND the provider is fully configured, so the site never offers a broken option
             'sms_enabled' => SmsStatus::ready(),
             'registration_open' => true,
+            // Online contributions: open only when the Paystack key is set ("test" mode takes no real money)
+            'online_payments' => ['enabled' => \App\Services\Paystack::enabled() && \App\Support\Installed::has('online_payments'), 'mode' => \App\Services\Paystack::mode(), 'min_naira' => config('projects.online_min_naira'), 'max_naira' => config('projects.online_max_naira')],
             'privacy_version' => config('tbh.privacy_version'),
             'campaign' => Campaign::summary(),
         ]);

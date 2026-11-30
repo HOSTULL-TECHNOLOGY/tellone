@@ -36,6 +36,20 @@ class Mailer
         return self::send($user->email, 'Your TBH One sign-in code', "Hello {$user->first_name},\n\nYour TBH One sign-in code is: {$code}\n\nIt expires in 10 minutes. Never share this code. If you did not try to sign in, change your password.\n\nTBH One");
     }
 
+    /** Receipt for an online contribution: what was paid, for which project, and whether it counts yet or is held. */
+    public static function sendContributionReceipt(string $to, string $firstName, object $c, string $projectTitle): bool
+    {
+        $amount = '₦'.number_format((int) $c->amount_naira);
+        $state = $c->status === 'held'
+            ? "Your contribution is HELD for routine checks before it counts towards the project (all contributions from abroad, and large contributions, are checked). The finance team may contact you. If it cannot be accepted, it is returned to you."
+            : "It now counts towards the project, and every naira is reported on the transparency page.";
+        $text = "Hello {$firstName},\n\nThank you. TBH One received your contribution.\n\n"
+            ."Project: {$projectTitle}\nAmount: {$amount}\nReference: {$c->reference}\nPayment reference: {$c->provider_ref}\nDate: {$c->received_on}\n\n"
+            ."{$state}\n\nFollow the project's progress and proof of delivery on ".config('tbh.frontend_url')."/projects\n\n"
+            ."TBH One will never ask you to pay into a personal account.\n\nTBH One";
+        return self::send($to, 'Your TBH One contribution receipt ('.$c->reference.')', $text);
+    }
+
     public static function sendRoleDecision(User $user, string $role, bool $approved, ?string $note): bool
     {
         $text = $approved

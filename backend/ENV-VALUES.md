@@ -119,6 +119,22 @@ Rules built in: 6-digit codes, valid 10 minutes, stored only as a hash, 5 wrong 
 | `LIMIT_REGISTER_PER_IP` | Sign-ups per IP per hour (default 20). Raise it if a training event signs many people up from one Wi-Fi |
 | `LIMIT_LOGIN_PER_IP` | Sign-in requests per IP per minute (default 20) |
 
+## Online contributions: Paystack — added 1 December 2026
+
+| Setting | Value | Where it comes from |
+|---|---|---|
+| `PAYSTACK_SECRET_KEY` | `sk_test_…` first, then `sk_live_…` | Paystack dashboard → Settings → API Keys & Webhooks. Never paste it in chat, email or the repository. |
+| `ONLINE_PAYMENT_MIN_NAIRA` | `500` | Smallest single payment |
+| `ONLINE_PAYMENT_MAX_NAIRA` | `10000000` | Largest single payment |
+
+- Empty key = online payments switched off: project pages say contributions open soon.
+- A **test** key (`sk_test_…`) shows "Test mode: no real money" on the payment form. Pay with Paystack's test cards.
+- In Paystack → Settings → API Keys & Webhooks, set the **Webhook URL** to `https://tbhone.com/api/v1/paystack/webhook`
+  (the same for test and live). Paystack signs every webhook with the secret key; unsigned calls are refused.
+- Every paid checkout becomes a row in the Finance ledger. Money from abroad (declared country or card country) and
+  totals of ₦1,000,000+ in a month are **held** until a Finance user clears them (`CONTRIBUTION_ID_CHECK_NAIRA`,
+  `CONTRIBUTION_LEGAL_REVIEW_NAIRA`). A rejected online payment must be refunded in the Paystack dashboard.
+
 ## Zoho CRM (Web-to-Lead, new members) — added 6 November 2026
 
 New members are saved in our database first; a copy goes to Zoho **after** the member's page has already answered, so Zoho can never slow down or break sign-up. Every send is recorded in the `crm_sync` table; the cron job retries failures.
