@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::get('config', [PublicController::class, 'config']);
     Route::get('stats/members', [PublicController::class, 'members']);
+    // Verify page: is this member ID a TBH One leader? (role and area only, never names)
+    Route::get('verify/leader/{ref}', [PublicController::class, 'verifyLeader'])->middleware('throttle:verify');
     Route::get('geo/states', [PublicController::class, 'states']);
     Route::get('geo/states/{slug}/lgas', [PublicController::class, 'lgas']);
 

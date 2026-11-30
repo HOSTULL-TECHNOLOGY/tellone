@@ -26,6 +26,35 @@ class PublicController
     }
 
     /** Real member count (WEB-2), cached for 60 seconds. */
+    /**
+     * Verify page: is the holder of this member ID (TBH-0000123, as on the member card) an active TBH One leader?
+     * Answers only "valid" with the role and its area, or "not_valid". It never returns a name, and gives the same
+     * answer for an unknown ID, an ordinary member, a staff role, or a suspended or ended role, so the check cannot be
+     * used to find out who is a member or to map the staff. Rate-limited per visitor (throttle:verify).
+     */
+    public function verifyLeader(string $ref): JsonResponse
+    {
+        $notValid = ['result' => 'not_valid', 'checked_at' => now()->toIso8601ZuluString()];
+        if (! preg_match('/^TBH-?(\d{1,9})$/i', trim($ref), $m)) {
+            return response()->json(['message' => 'Enter a member ID like TBH-0000123.', 'errors' => ['ref' => ['Enter a member ID like TBH-0000123.']]], 422);
+        }
+        $user = User::find((int) $m[1]);
+        if (! $user) return response()->json($notValid);
+        $roles = \App\Models\RoleAssignment::where('user_id', $user->id)->where('status', 'active')
+            ->whereIn('role', config('roles.publicly_verifiable', []))
+            ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', now()))
+            ->get()
+            ->map(function ($a) {
+                $state = null; $lga = null;
+                if ($a->scope_type === 'state') $state = State::find($a->scope_id)?->name;
+                if ($a->scope_type === 'lga' && ($l = Lga::find($a->scope_id))) { $lga = $l->name; $state = State::find($l->state_id)?->name; }
+                $area = implode(', ', array_filter([$a->scope_label, $lga ? "{$lga} LGA" : null, $state ? ($state === 'FCT' ? 'FCT' : "{$state} State") : null]));
+                return ['role' => $a->role, 'label' => \App\Support\Roles::label($a->role), 'area' => $area ?: 'Nationwide'];
+            })->values();
+        if ($roles->isEmpty()) return response()->json($notValid);
+        return response()->json(['result' => 'valid', 'member_id' => sprintf('TBH-%07d', $user->id), 'roles' => $roles, 'checked_at' => now()->toIso8601ZuluString()]);
+    }
+
     public function members(): JsonResponse
     {
         $data = Cache::remember('stats:members', 60, function () {

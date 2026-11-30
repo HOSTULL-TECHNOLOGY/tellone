@@ -5,6 +5,7 @@ import { href, isLocale, type Locale } from "@/lib/i18n";
 import { localeParams, pageMeta, site } from "@/lib/meta";
 import { socialLabels } from "@/config/site";
 import { CtaBand, Notice, PageHeader, Section } from "@/components/ui/Page";
+import { LeaderIdCheck } from "@/components/content/LeaderIdCheck";
 
 export const generateStaticParams = localeParams;
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
@@ -56,9 +57,11 @@ export default async function VerifyPage({ params }: { params: Promise<{ lang: s
         </p>
       </Section>
       <Section id="leader" title="Check a leader ID" alt narrow>
-        <Notice tone="info" title="Coming soon">
-          Leader IDs are issued after vetting and training. The online check opens when the first leaders are approved. Until then, nobody can show you a valid TBH One leader ID: if someone claims to be a leader and asks for money, please report it.
-        </Notice>
+        <p>
+          Every TBH One leader has a member card with a member ID. Type it here to check that the person is an active street
+          leader, ward leader, state coordinator or country coordinator, and where they serve. Names are never shown.
+        </p>
+        <LeaderIdCheck reportHref={href(lang, "/report")} />
       </Section>
       <Section id="rules" title="Three rules that keep you safe" narrow>
         <Notice tone="warn">
