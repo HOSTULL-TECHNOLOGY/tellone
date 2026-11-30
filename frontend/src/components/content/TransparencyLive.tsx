@@ -129,7 +129,7 @@ export function TransparencyReport() {
           </table>
         </div>
       ))}
-      <p className="small muted">{reports[0]?.note ?? "Generated from the finance ledger."} Spend is reported from the payouts ledger once payouts go live.</p>
+      <p className="small muted">{reports[0]?.note ?? "Generated from the finance ledger."}</p>
     </>
   );
 }

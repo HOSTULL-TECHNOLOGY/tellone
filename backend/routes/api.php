@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\TellOneController;
 use App\Http\Controllers\Api\RoleApplicationController;
 use App\Http\Controllers\Api\Staff\FinanceController;
+use App\Http\Controllers\Api\Staff\PayoutsController;
 use App\Http\Controllers\Api\Staff\SafeguardingController;
 use App\Http\Controllers\Api\TwoFactorController;
 use App\Http\Controllers\Api\VolunteerController;
@@ -90,6 +91,11 @@ Route::prefix('v1')->group(function () {
             Route::post('contributions', [FinanceController::class, 'store']);
             Route::post('contributions/{id}/decide', [FinanceController::class, 'decide']);
             Route::get('report', [FinanceController::class, 'report']);
+            Route::get('payouts', [PayoutsController::class, 'index']);
+            Route::post('payouts', [PayoutsController::class, 'store']);
+            Route::post('payouts/{id}/decide', [PayoutsController::class, 'decide'])->whereNumber('id');
+            Route::post('payouts/{id}/release', [PayoutsController::class, 'release'])->whereNumber('id');
+            Route::post('payouts/{id}/cancel', [PayoutsController::class, 'cancel'])->whereNumber('id');
         });
     });
 
@@ -135,8 +141,8 @@ Route::prefix('v1')->group(function () {
         Route::any('giveaways/{any?}', [PublicController::class, 'notImplemented'])->where('any', '.*');
         Route::any('coupons/{any?}', [PublicController::class, 'notImplemented'])->where('any', '.*');
     });
-    // Not built yet (later batches): shop, payouts, tasks, leaders.
-    foreach (['shop', 'payouts', 'tasks', 'leaders'] as $area) {
+    // Not built yet (later batches): shop, tasks, leaders.
+    foreach (['shop', 'tasks', 'leaders'] as $area) {
         Route::any($area.'/{any?}', [PublicController::class, 'notImplemented'])->where('any', '.*');
     }
 });

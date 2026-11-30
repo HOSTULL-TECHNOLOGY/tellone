@@ -32,6 +32,7 @@ export type ApiProject = {
   description?: string;
   contributors?: number;
   updates?: { kind: "update" | "proof"; body: string; created_at: string | null }[];
+  spending?: { purpose: string; amount_naira: number; payee_type: "supplier" | "leader" | "other"; released_at: string | null }[];
 };
 
 export const PROJECT_STATUS: Record<ApiProject["status"], string> = {
@@ -205,6 +206,10 @@ export function ProjectDetail({ locale }: { locale: Locale }) {
             <dd>{formatNaira(p.target_naira)}</dd>
           </div>
           <div>
+            <dt>Spent</dt>
+            <dd>{formatNaira(p.spent_naira)}</dd>
+          </div>
+          <div>
             <dt>Contributions</dt>
             <dd>{p.contributors ?? 0}</dd>
           </div>
@@ -215,7 +220,7 @@ export function ProjectDetail({ locale }: { locale: Locale }) {
             </div>
           )}
         </dl>
-        <p className="small muted">Only money that has been received, or cleared after checks, is counted. Spending is reported once payouts go live.</p>
+        <p className="small muted">Only money that has been received, or cleared after checks, is counted. Spent is money paid out after a second person approved it.</p>
       </div>
       <section>
         <h2>About this project</h2>
@@ -223,6 +228,24 @@ export function ProjectDetail({ locale }: { locale: Locale }) {
           {p.description}
         </div>
       </section>
+      {!!p.spending?.length && (
+        <section>
+          <h2>Where the money went</h2>
+          <ul className="rowlist" role="list">
+            {p.spending.map((s, i) => (
+              <li key={i}>
+                <div>
+                  <strong>{formatNaira(s.amount_naira)}</strong> · {s.purpose}
+                  <p className="small muted" style={{ margin: "4px 0 0" }}>
+                    Paid to a {s.payee_type === "supplier" ? "supplier" : s.payee_type === "leader" ? "field leader" : "payee"}
+                    {s.released_at ? ` on ${formatDate(s.released_at)}` : ""}. Approved by a second person; the invoice is kept by the finance team.
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section>
         <h2>Updates and proof of delivery</h2>
         {updates.length ? (

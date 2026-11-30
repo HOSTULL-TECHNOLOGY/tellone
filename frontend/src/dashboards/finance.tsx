@@ -13,6 +13,7 @@ import { api, ApiError, errorMessage } from "@/lib/api";
 import { roles as allRoles } from "@/data/roles";
 import { csv, download, naira, watTime } from "./common";
 import { SectionComingSoon } from "./pending";
+import { PayoutQueue } from "./finance-payouts";
 
 /**
  * Finance (FN-1, FN-4, FN-5) on the TBH One API. Every contribution has a named contributor (GR-4). Money from outside
@@ -30,6 +31,8 @@ export default function FinanceDashboard({ section }: { section: string }) {
             return <Holds />;
           case "reports":
             return <MonthlyReport />;
+          case "payouts":
+            return <PayoutQueue />;
           default:
             return <SectionComingSoon role="finance" title={allRoles.find((r) => r.key === "finance")?.sections.find((s) => s.slug === section)?.label ?? "Coming soon"} />;
         }
@@ -309,7 +312,7 @@ function Holds() {
   );
 }
 
-type Report = { month: string; income_naira: number; held_naira: number; rejected_naira: number; by_category: { category: string; income_naira: number }[]; by_project: { project: string; income_naira: number; contributions: number }[] };
+type Report = { month: string; income_naira: number; held_naira: number; rejected_naira: number; spend_naira?: number; by_category: { category: string; income_naira: number; spend_naira?: number }[]; by_project: { project: string; income_naira: number; contributions: number }[] };
 const monthsSince = (first = "2026-11") => {
   const out: string[] = [];
   const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Lagos" }));
@@ -364,16 +367,25 @@ function MonthlyReport() {
               { label: "Counted income", value: naira(r.income_naira) },
               { label: "Held", value: naira(r.held_naira), tone: r.held_naira ? "warn" : undefined },
               { label: "Rejected", value: naira(r.rejected_naira) },
+              { label: "Spent (payouts released)", value: naira(r.spend_naira ?? 0) },
             ]}
           />
           <Grid>
             <Panel title="By category (public report)">
               <table className="ctable">
+                <thead>
+                  <tr>
+                    <th scope="col">Category</th>
+                    <th scope="col" className="num">Income</th>
+                    <th scope="col" className="num">Spent</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {r.by_category.map((c) => (
                     <tr key={c.category}>
                       <th scope="row">{c.category}</th>
                       <td className="num">{naira(c.income_naira)}</td>
+                      <td className="num">{naira(c.spend_naira ?? 0)}</td>
                     </tr>
                   ))}
                 </tbody>

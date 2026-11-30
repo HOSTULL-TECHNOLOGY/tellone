@@ -19,15 +19,34 @@ class ProjectsController
             'summary' => $p->summary, 'status' => $p->status,
             'state' => $p->state_id ? DB::table('states')->where('id', $p->state_id)->value('name') : null,
             'lga' => $p->lga_id ? DB::table('lgas')->where('id', $p->lga_id)->value('name') : null,
-            'target_naira' => (int) $p->target_naira, 'raised_naira' => $raised, 'spent_naira' => 0,
+            'target_naira' => (int) $p->target_naira, 'raised_naira' => $raised, 'spent_naira' => self::spent($p->id),
             'published_at' => $p->published_at, 'closes_on' => $p->closes_on, 'updated_at' => $p->updated_at,
         ];
         if ($full) $out += [
             'description' => $p->description,
             'contributors' => (int) DB::table('contributions')->where('project_id', $p->id)->whereIn('status', self::COUNTED)->count(),
             'updates' => DB::table('project_updates')->where('project_id', $p->id)->orderByDesc('id')->get(['kind', 'body', 'created_at']),
+            // What the money paid for (released payouts). Never the payee's name: a field leader is a private person.
+            'spending' => \App\Support\Installed::has('payouts') ? DB::table('payouts')->where('project_id', $p->id)->where('status', 'released')->orderByDesc('released_at')
+                ->get(['purpose', 'amount_naira', 'payee_type', 'released_at'])->map(fn ($s) => ['purpose' => $s->purpose, 'amount_naira' => (int) $s->amount_naira, 'payee_type' => $s->payee_type, 'released_at' => $s->released_at]) : [],
         ];
         return $out;
+    }
+
+    /** Released payouts only: money actually paid out of the project. */
+    public static function spent(int $projectId): int
+    {
+        return \App\Support\Installed::has('payouts') ? (int) DB::table('payouts')->where('project_id', $projectId)->where('status', 'released')->sum('amount_naira') : 0;
+    }
+
+    /** Released payouts per category in a month (Nigerian time), for the transparency reports. */
+    public static function spendByCategory(string $month): array
+    {
+        if (! \App\Support\Installed::has('payouts')) return [];
+        $from = \Carbon\CarbonImmutable::parse($month.'-01 00:00', 'Africa/Lagos');
+        return DB::table('payouts')->join('projects', 'projects.id', '=', 'payouts.project_id')->where('payouts.status', 'released')
+            ->whereBetween('payouts.released_at', [$from->utc()->toDateTimeString(), $from->addMonth()->utc()->subSecond()->toDateTimeString()])
+            ->groupBy('projects.category')->selectRaw('projects.category, SUM(payouts.amount_naira) AS total')->pluck('total', 'category')->map(fn ($v) => (int) $v)->all();
     }
 
     public function index(Request $request): JsonResponse
@@ -56,7 +75,8 @@ class ProjectsController
         $rows = DB::table('contributions')->join('projects', 'projects.id', '=', 'contributions.project_id')
             ->whereIn('contributions.status', self::COUNTED)->where('contributions.received_on', 'like', $month.'%')
             ->groupBy('projects.category')->selectRaw('projects.category, SUM(contributions.amount_naira) AS total, COUNT(*) AS n')->get()->keyBy('category');
-        $cats = collect(config('projects.categories'))->map(fn ($label, $k) => ['category' => $k, 'label' => $label, 'income_naira' => (int) ($rows[$k]->total ?? 0), 'contributions' => (int) ($rows[$k]->n ?? 0), 'spend_naira' => 0])->values();
-        return response()->json(['month' => $month, 'categories' => $cats, 'income_naira' => $cats->sum('income_naira'), 'spend_naira' => 0, 'note' => 'Generated from the finance ledger. Spend is reported from the payouts ledger once payouts go live.']);
+        $spend = self::spendByCategory($month);
+        $cats = collect(config('projects.categories'))->map(fn ($label, $k) => ['category' => $k, 'label' => $label, 'income_naira' => (int) ($rows[$k]->total ?? 0), 'contributions' => (int) ($rows[$k]->n ?? 0), 'spend_naira' => (int) ($spend[$k] ?? 0)])->values();
+        return response()->json(['month' => $month, 'categories' => $cats, 'income_naira' => $cats->sum('income_naira'), 'spend_naira' => $cats->sum('spend_naira'), 'note' => 'Generated from the finance ledger: income is money received or cleared; spend is payouts released after a second person approved them.']);
     }
 }

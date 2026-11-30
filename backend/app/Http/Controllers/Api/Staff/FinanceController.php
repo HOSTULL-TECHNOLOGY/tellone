@@ -102,12 +102,13 @@ class FinanceController
         $counted = $rows->whereIn('status', ProjectsController::COUNTED);
         $data = [
             'month' => $month, 'income_naira' => (int) $counted->sum('amount_naira'), 'held_naira' => (int) $rows->where('status', 'held')->sum('amount_naira'), 'rejected_naira' => (int) $rows->where('status', 'rejected')->sum('amount_naira'),
-            'by_category' => collect(config('projects.categories'))->map(fn ($l, $k) => ['category' => $l, 'income_naira' => (int) $counted->where('category', $k)->sum('amount_naira')])->values(),
+            'spend_naira' => array_sum($spend = ProjectsController::spendByCategory($month)),
+            'by_category' => collect(config('projects.categories'))->map(fn ($l, $k) => ['category' => $l, 'income_naira' => (int) $counted->where('category', $k)->sum('amount_naira'), 'spend_naira' => (int) ($spend[$k] ?? 0)])->values(),
             'by_project' => $counted->groupBy('title')->map(fn ($g, $t) => ['project' => $t, 'income_naira' => (int) $g->sum('amount_naira'), 'contributions' => $g->count()])->values(),
         ];
         if ($request->query('format') === 'csv') {
-            $lines = ["Category,Income (NGN)"]; foreach ($data['by_category'] as $r) $lines[] = '"'.$r['category'].'",'.$r['income_naira'];
-            $lines[] = 'Total counted,'.$data['income_naira']; $lines[] = 'Held,'.$data['held_naira'];
+            $lines = ["Category,Income (NGN),Spend (NGN)"]; foreach ($data['by_category'] as $r) $lines[] = '"'.$r['category'].'",'.$r['income_naira'].','.$r['spend_naira'];
+            $lines[] = 'Total counted,'.$data['income_naira'].','.$data['spend_naira']; $lines[] = 'Held,'.$data['held_naira'];
             AuditLog::record('finance.report_exported', $request->user()->id, null, null, ['month' => $month]);
             return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/csv; charset=utf-8', 'Content-Disposition' => 'attachment; filename="tbh-one-income-'.$month.'.csv"']);
         }
