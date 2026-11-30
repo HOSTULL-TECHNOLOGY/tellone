@@ -6,9 +6,11 @@ import type { Metadata } from "next";
 import { href, type Locale } from "@/lib/i18n";
 import { localeParams, pageMeta } from "@/lib/meta";
 import { localeOf } from "@/components/participate/pageKit";
-import { Breadcrumbs, Notice } from "@/components/ui/Page";
+import { Breadcrumbs } from "@/components/ui/Page";
 import { CareersContact, CPhoto, WardLeaderInfo } from "@/components/careers/WardLeaderInfo";
 import { careersText } from "@/i18n/careers";
+import { WardFinder } from "@/components/careers/WardFinder";
+import { site } from "@/config/site";
 import { hero, seo } from "@/data/careers";
 
 export const generateStaticParams = localeParams;
@@ -26,8 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 
 /**
- * /careers/ward-leaders — the publish-ready "Career Page content", in page order (sections 1–17). Counters and
- * quotes are SAMPLE values, replaced by live data and real, consented quotes at launch.
+ * /careers/ward-leaders — the publish-ready "Career Page content", in page order, with the public ward finder in the
+ * hero (INEC's 8,809 wards, no status shown).
  */
 export default async function WardLeadersCareersPage({ params }: { params: Promise<{ lang: string }> }) {
   const locale = await localeOf(params);
@@ -74,17 +76,16 @@ export default async function WardLeadersCareersPage({ params }: { params: Promi
               <CareersContact />
             </div>
             <div className="cw-hero-finder" id="find-your-ward">
-              <h2 className="cw-finder-title">Applications open soon</h2>
-              <Notice tone="info" title="Coming soon">
-                Online applications for ward leaders, with the ward finder for all 8,809 wards, open on the new TBH One member platform soon. Join free now so you are ready to apply.
-              </Notice>
+              <h2 className="cw-finder-title">{t.finder}</h2>
+              <WardFinder joinHref={L("/join")} shareUrl={`https://${site.domain}/careers/ward-leaders`} compact />
+              <p className="small muted">Online applications for ward leaders open soon on TBH One. Join free now so you are ready.</p>
             </div>
           </div>
         </div>
       </section>
 
       <div id="role">
-        <WardLeaderInfo locale={locale} apply={apply} checkHref={L("/join")} finalH2={t.finalH2} />
+        <WardLeaderInfo locale={locale} apply={apply} checkHref="#find-your-ward" finalH2={t.finalH2} />
       </div>
     </>
   );

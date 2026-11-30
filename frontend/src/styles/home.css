@@ -445,6 +445,11 @@
 .reach-empty-text { font-size: var(--step--1); max-width: 34ch; }
 .reach-demo { position: absolute; top: 14px; right: 16px; font-size: 0.6875rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px dashed #b9c0ac; color: #5b5b52; }
 .reach-credit { margin-top: var(--s4); font-size: 0.75rem; color: var(--ink-muted); }
+.reach-zones { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: var(--s2) 0 0; padding: 0; list-style: none; font-size: 0.75rem; color: #5b5b52; }
+.reach-zones li { display: inline-flex; align-items: center; gap: 6px; }
+.reach-zones i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; border: 1px solid rgb(0 0 0 / 0.08); }
+.reach-actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.reach-source { padding: 0 var(--s6) var(--s5); }
 @media (max-width: 479px) { .reach-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .reach-tile, .reach-state { transition: none; } .reach-tile:hover, .reach-tile[aria-pressed="true"] { transform: none; } }
 
