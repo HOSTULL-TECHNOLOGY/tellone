@@ -173,6 +173,7 @@ class MeController
             'activity_log' => AuditLog::where('subject_type', 'user')->where('subject_id', $user->id)->latest('id')->limit(500)->get(['action', 'meta', 'ip_address', 'created_at']),
         ];
         // Optional areas: each is included only once its table exists, so a missing table never breaks the export.
+        $payload['tell_one_log'] = TellOneController::export($user->id);
         if (Installed::has('role_applications')) {
             $payload['role_applications'] = DB::table('role_applications')->where('user_id', $user->id)->orderBy('id')
                 ->get(['role', 'scope_label', 'motivation', 'experience', 'status', 'review_note', 'conduct_accepted_at', 'vetting_consent_at', 'reviewed_at', 'created_at']);
@@ -215,6 +216,7 @@ class MeController
             // Volunteer applications hold name, email and phone: erase them with the account (the table's foreign key only
             // unlinks them). Safeguarding reports are kept on purpose (safeguarding record retention).
             if (Installed::has('volunteer_applications')) DB::table('volunteer_applications')->where('user_id', $id)->delete();
+            if (Installed::has('tell_one_logs')) DB::table('tell_one_logs')->where('user_id', $id)->delete();
             // Audit entries stay (SH-14) but keep no personal details: ids and action names only.
             AuditLog::where('actor_user_id', $id)->orWhere(fn ($q) => $q->where('subject_type', 'user')->where('subject_id', $id))->update(['ip_address' => null]);
             $user->delete(); // consents, roles and points cascade

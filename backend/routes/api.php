@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Admin\RolesAdminController;
 use App\Http\Controllers\Api\ProjectsController;
 use App\Http\Controllers\Api\PublicController;
 use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\TellOneController;
 use App\Http\Controllers\Api\RoleApplicationController;
 use App\Http\Controllers\Api\Staff\FinanceController;
 use App\Http\Controllers\Api\Staff\SafeguardingController;
@@ -119,6 +120,9 @@ Route::prefix('v1')->group(function () {
         Route::get('role-applications', [RoleApplicationController::class, 'mine']);
         Route::post('role-applications', [RoleApplicationController::class, 'store']);
         Route::post('role-applications/{id}/withdraw', [RoleApplicationController::class, 'withdraw']);
+        Route::get('tell-one', [TellOneController::class, 'index']);
+        Route::post('tell-one', [TellOneController::class, 'store']);
+        Route::delete('tell-one/{id}', [TellOneController::class, 'destroy'])->whereNumber('id');
     });
 
     // PRD NF-9: switched off until the DPO approves; there is no code path that imports contacts.
