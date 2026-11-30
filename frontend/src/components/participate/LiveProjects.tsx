@@ -7,6 +7,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { SelectField } from "@/components/ui/Form";
 import { EmptyState, FactList, Notice } from "@/components/ui/Page";
 import { ProjectCarousel } from "@/components/home/ProjectCarousel";
+import { FundForm } from "@/components/participate/FundForm";
 import { api, errorMessage } from "@/lib/api";
 import { formatDate, formatNaira } from "@/lib/format";
 import { href, type Locale } from "@/lib/i18n";
@@ -242,9 +243,7 @@ export function ProjectDetail({ locale }: { locale: Locale }) {
       </section>
       <section id="fund">
         <h2>Fund this project</h2>
-        <Notice tone="info" title="Online contributions open soon">
-          Card, bank transfer and USSD payments through a licensed Nigerian payment provider are being set up. Every contribution will be recorded against a named contributor and shown in this project&apos;s progress.
-        </Notice>
+        <FundForm locale={locale} slug={p.slug} open={p.status === "published"} />
       </section>
     </article>
   );

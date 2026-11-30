@@ -11,6 +11,7 @@ import { EmptyState, Notice } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
 import { api, ApiError, errorMessage } from "@/lib/api";
 import { roles as allRoles } from "@/data/roles";
+import { COUNTRIES } from "@/data/countries";
 import { csv, download, naira, watTime } from "./common";
 import { SectionComingSoon } from "./pending";
 
@@ -65,25 +66,13 @@ const C_STATUS: Record<Contribution["status"], { label: string; tone: Tone }> = 
   cleared: { label: "Cleared", tone: "ok" },
   rejected: { label: "Rejected", tone: "danger" },
 };
-const HOLD: Record<string, string> = { foreign_source: "Money from outside Nigeria", legal_review: "Legal review (₦5,000,000 or more)", id_source_check: "ID and source-of-funds check (₦1,000,000 or more)" };
+const HOLD: Record<string, string> = { foreign_source: "Money from outside Nigeria", legal_review: "Legal review (₦5,000,000 or more)", id_source_check: "ID and source-of-funds check (₦1,000,000 or more)", payment_check: "Online payment: amount paid differs from the amount chosen" };
 const METHODS = [
   { value: "transfer", label: "Bank transfer" },
   { value: "card", label: "Card" },
   { value: "ussd", label: "USSD" },
   { value: "cash", label: "Cash" },
   { value: "cheque", label: "Cheque" },
-];
-const COUNTRIES = [
-  { value: "NG", label: "Nigeria" },
-  { value: "GB", label: "United Kingdom" },
-  { value: "US", label: "United States" },
-  { value: "CA", label: "Canada" },
-  { value: "IE", label: "Ireland" },
-  { value: "DE", label: "Germany" },
-  { value: "ZA", label: "South Africa" },
-  { value: "GH", label: "Ghana" },
-  { value: "AE", label: "United Arab Emirates" },
-  { value: "XX", label: "Another country" },
 ];
 
 function useContributions(status: string) {
