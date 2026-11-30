@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\OtpController;
 use App\Http\Controllers\Api\PaymentsController;
 use App\Http\Controllers\Api\Admin\ContentAdminController;
+use App\Http\Controllers\Api\Admin\NationalStatsController;
 use App\Http\Controllers\Api\Admin\ProjectsAdminController;
 use App\Http\Controllers\Api\Admin\RolesAdminController;
 use App\Http\Controllers\Api\ProjectsController;
@@ -26,6 +27,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::get('config', [PublicController::class, 'config']);
     Route::get('stats/members', [PublicController::class, 'members']);
+    Route::get('stats/states', [PublicController::class, 'membersByState']);
     // Verify page: is this member ID a TBH One leader? (role and area only, never names)
     Route::get('verify/leader/{ref}', [PublicController::class, 'verifyLeader'])->middleware('throttle:verify');
     Route::get('geo/states', [PublicController::class, 'states']);
@@ -66,6 +68,7 @@ Route::prefix('v1')->group(function () {
             Route::patch('admin/projects/{id}', [ProjectsAdminController::class, 'update']);
             Route::post('admin/projects/{id}/status', [ProjectsAdminController::class, 'setStatus']);
             Route::post('admin/projects/{id}/updates', [ProjectsAdminController::class, 'addUpdate']);
+            Route::get('admin/stats/states', [NationalStatsController::class, 'states']);
             // Content & media
             Route::get('admin/articles', [ContentAdminController::class, 'articles']);
             Route::post('admin/articles', [ContentAdminController::class, 'storeArticle']);

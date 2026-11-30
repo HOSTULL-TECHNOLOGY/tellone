@@ -57,6 +57,23 @@ class PublicController
         return response()->json(['result' => 'valid', 'member_id' => sprintf('TBH-%07d', $user->id), 'roles' => $roles, 'checked_at' => now()->toIso8601ZuluString()]);
     }
 
+    /**
+     * Members per home state for the public map. A state with fewer than 10 members shows as "fewer than 10" (null),
+     * so no small group of people can be singled out. Counted from the live records; cached for 10 minutes.
+     */
+    public function membersByState(): JsonResponse
+    {
+        $data = Cache::remember('stats:states', 600, function () {
+            $counts = \Illuminate\Support\Facades\DB::table('users')->whereNotNull('state_id')->groupBy('state_id')->selectRaw('state_id, COUNT(*) AS n')->pluck('n', 'state_id');
+            $states = \Illuminate\Support\Facades\DB::table('states')->get(['id', 'slug'])->mapWithKeys(function ($s) use ($counts) {
+                $n = (int) ($counts[$s->id] ?? 0);
+                return [$s->slug => $n >= 10 ? $n : null];
+            });
+            return ['states' => $states, 'threshold' => 10, 'updated_at' => now()->toIso8601ZuluString()];
+        });
+        return response()->json($data);
+    }
+
     public function members(): JsonResponse
     {
         $data = Cache::remember('stats:members', 60, function () {

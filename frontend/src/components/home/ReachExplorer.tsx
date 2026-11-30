@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
 import { MapPinned } from "lucide-react";
 import { states, type State } from "@/data/states";
 import { nigeriaMapPaths, nigeriaMapViewBox } from "@/data/nigeria-map";
@@ -18,12 +19,19 @@ const fillOf = (z: State["zone"]) => ZONES.find((x) => x.zone === z)?.fill ?? "#
 
 /**
  * Clickable map of Nigeria's 36 states and the FCT, shaded by geopolitical zone. Selecting a state shows reference
- * facts only (zone, capital, LGAs and INEC's ward count) with links to the state page and the ward finder. It shows no
- * member, leader or project figures: those appear here once live per-state records exist.
+ * facts (zone, capital, LGAs and INEC's ward count) and the live member count (shown once a state has 10 or more), with
+ * links to the state page and the ward finder. No estimated figures.
  */
 export function ReachExplorer({ stateHref, wardCounts, findHref }: { stateHref: Record<string, string>; wardCounts: Record<string, number>; findHref: string }) {
   const [sel, setSel] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
+  // Live members per state (null = fewer than 10, so no small group can be singled out); hidden if it cannot load
+  const [members, setMembers] = useState<Record<string, number | null> | null>(null);
+  useEffect(() => {
+    api<{ states: Record<string, number | null> }>("/stats/states", { token: null })
+      .then((r) => setMembers(r.states))
+      .catch(() => setMembers(null));
+  }, []);
   const st = sel ? states.find((s) => s.slug === sel) : undefined;
   const hovered = hover ? states.find((s) => s.slug === hover) : undefined;
   const fmt = (n: number) => n.toLocaleString("en-NG");
@@ -103,6 +111,12 @@ export function ReachExplorer({ stateHref, wardCounts, findHref }: { stateHref: 
                 <dt>Electoral wards</dt>
                 <dd>{fmt(wardCounts[st.slug] ?? 0)}</dd>
               </div>
+              {members && (
+                <div>
+                  <dt>Members</dt>
+                  <dd className={members[st.slug] == null ? "reach-small" : undefined}>{members[st.slug] == null ? "Fewer than 10" : fmt(members[st.slug] as number)}</dd>
+                </div>
+              )}
             </dl>
             <div className="reach-actions">
               <Link href={stateHref[st.slug]} className="btn btn-primary">
@@ -120,7 +134,7 @@ export function ReachExplorer({ stateHref, wardCounts, findHref }: { stateHref: 
             <p className="reach-empty-text">Every state is organised LGA by LGA and ward by ward: one ward leader for each of the 8,809 wards.</p>
           </div>
         )}
-        <p className="reach-source small muted">LGAs and wards: INEC. Member and leader figures per state appear here once they are live.</p>
+        <p className="reach-source small muted">LGAs and wards: INEC. Members: live count by home state, shown once a state has 10 or more.</p>
       </div>
     </div>
   );

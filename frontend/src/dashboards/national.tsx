@@ -17,6 +17,8 @@ import { roles as allRoles } from "@/data/roles";
 import { naira, watTime } from "./common";
 import { SectionComingSoon } from "./pending";
 import { ContentManager } from "./content";
+import { NationalMap } from "./national-map";
+import { NationalCalendar } from "./national-calendar";
 
 /** National Command Centre (NC-1, NC-3, NC-4, NC-8, NC-10, Content & media) on the TBH One API. Other sections are not connected yet. */
 export default function NationalDashboard({ section }: { section: string }) {
@@ -38,6 +40,10 @@ export default function NationalDashboard({ section }: { section: string }) {
             return <UsersAndRoles />;
           case "content":
             return <ContentManager />;
+          case "map":
+            return <NationalMap />;
+          case "calendar":
+            return <NationalCalendar />;
           case "overview":
             return <Scorecard />;
           default:
