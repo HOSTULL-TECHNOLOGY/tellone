@@ -1,20 +1,21 @@
+import "@/styles/content.css";
 import { localeParams } from "@/lib/meta";
 import { localeOf, metaFor } from "@/components/participate/pageKit";
-import { ComingSoonPage } from "@/components/ui/ComingSoon";
+import { PageHeader, Section } from "@/components/ui/Page";
+import { NewsLive } from "@/components/content/LiveContent";
 
 export const generateStaticParams = localeParams;
-export const generateMetadata = metaFor("/news", "TBH One news", "News and articles from TBH One, published by the editorial team.");
+export const generateMetadata = metaFor("/news", "TBH One news", "News and articles from TBH One, published by the editorial team, each with its sources.");
 
+/** Published articles, loaded from the API (they are published from the National Command Centre after the build). */
 export default async function Page({ params }: { params: Promise<{ lang: string }> }) {
   const locale = await localeOf(params);
   return (
-    <ComingSoonPage
-      locale={locale}
-      crumbs={[{"label": "Campaign Hub"}, {"label": "News"}]}
-      title="News"
-      answer="Articles and updates from the TBH One editorial team will be published here, each with its sources."
-      notice="No articles have been published yet. In the meantime, the answers and fact-checks pages explain TBH One with sources."
-      links={[{"label": "Answers", "path": "/answers", "primary": true}, {"label": "Fact-checks", "path": "/fact-check"}]}
-    />
+    <>
+      <PageHeader locale={locale} crumbs={[{ label: "Campaign Hub" }, { label: "News" }]} title="News" answer="Articles and updates from the TBH One editorial team, each with its sources." />
+      <Section narrow>
+        <NewsLive locale={locale} />
+      </Section>
+    </>
   );
 }

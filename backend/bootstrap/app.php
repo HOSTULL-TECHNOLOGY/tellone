@@ -24,9 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(fn () => true);
-        // New code uploaded before its database update: say so instead of "Server Error" (SQLSTATE 42S02 = table missing).
+        // New code uploaded before its database update: say so instead of "Server Error" (SQLSTATE 42S02 = table missing;
+        // SQLite, used by the local tests, says "no such table").
         $exceptions->render(function (\Illuminate\Database\QueryException $e) {
-            if (($e->errorInfo[0] ?? null) === '42S02' || str_contains($e->getMessage(), '42S02')) {
+            if (($e->errorInfo[0] ?? null) === '42S02' || str_contains($e->getMessage(), '42S02') || str_contains($e->getMessage(), 'no such table')) {
                 return response()->json(['code' => 'feature_not_ready', 'message' => 'This part of TBH One is being set up. Please try again later.'], 503);
             }
             return null;
