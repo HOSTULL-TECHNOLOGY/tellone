@@ -151,7 +151,7 @@ check("home navigation data is index.txt", fileSet.has("index.txt"));
 check("no .html files left (LiteSpeed caches them)", !files.some((f) => f.endsWith(".html")), files.filter((f) => f.endsWith(".html")).slice(0, 3).join(", "));
 check("no en/ folder left (English is at the root)", !files.some((f) => f.startsWith("en/")));
 for (const l of LANGS) check(`language home ${l}.htm`, fileSet.has(`${l}.htm`));
-for (const p of ["about", "join", "login", "login/2fa", "login/recover", "logout", "report", "groups", "projects", "projects/view", "transparency", "careers/ward-leaders", "privacy", "dashboard", "dashboard/member", "dashboard/safeguarding/cases", "dashboard/national/publisher", "dashboard/finance/holds", "pcm/about"]) {
+for (const p of ["about", "join", "login", "login/2fa", "login/recover", "logout", "report", "groups", "projects", "projects/view", "news", "news/view", "events", "events/view", "map", "transparency", "careers/ward-leaders", "privacy", "dashboard", "dashboard/member", "dashboard/safeguarding/cases", "dashboard/national/publisher", "dashboard/finance/holds", "pcm/about"]) {
   check(`page ${p}.htm`, fileSet.has(`${p}.htm`));
 }
 check("404 page 404.htm", fileSet.has("404.htm"));

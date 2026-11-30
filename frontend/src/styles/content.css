@@ -142,6 +142,12 @@
 .news-row h2 { font-size: var(--step-2); }
 .news-row h2 a { color: var(--ink); text-decoration: none; }
 .news-row h2 a:hover { text-decoration: underline; }
+@media (min-width: 700px) { .news-row.news-row-noart { grid-template-columns: 1fr; } }
+.news-row h3 { font-size: var(--step-1); }
+.news-row h3 a { color: var(--ink); text-decoration: none; }
+.news-row h3 a:hover { text-decoration: underline; }
+.article-title { font-family: var(--font-display); font-size: clamp(2rem, 1.3rem + 2.4vw, 3rem); line-height: 1.08; color: var(--ink); }
+.article .lead { font-size: var(--step-1); line-height: 1.5; color: var(--ink-muted); max-width: 62ch; }
 .cat-filter { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
 
 /* Downloads */
@@ -199,7 +205,7 @@
 .pmap-legend i[data-level="2"] { background: color-mix(in srgb, var(--brand-green) 40%, var(--surface)); }
 .pmap-legend i[data-level="3"] { background: color-mix(in srgb, var(--brand-green) 70%, var(--surface)); }
 .pmap-legend i[data-level="4"] { background: var(--brand-green-deep); }
-.cat-filter .btn[aria-pressed="true"] { background: var(--brand-green); color: var(--on-brand); border-color: var(--brand-green); }
+.cat-filter .btn[aria-pressed="true"], .cat-filter .btn[aria-current="page"] { background: var(--brand-green); color: var(--on-brand); border-color: var(--brand-green); }
 .composer .check { min-height: 44px; padding: var(--s2) 0; cursor: pointer; }
 .faq + .faq { margin-top: var(--s7); }
 .search-results .chip { justify-self: start; }

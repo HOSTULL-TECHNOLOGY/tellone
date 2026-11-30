@@ -7,6 +7,8 @@ import {
 } from "lucide-react";
 import "@/styles/home.css";
 import "@/styles/careers.css";
+import "@/styles/content.css";
+import "@/styles/participate.css";
 import { getDict } from "@/i18n";
 import { href, isLocale, type Locale } from "@/lib/i18n";
 import { pageMeta } from "@/lib/meta";
@@ -19,6 +21,7 @@ import { VideoCard } from "@/components/home/VideoCard";
 import { videos } from "@/data/videos";
 import { AppScreens, appScreensCaption } from "@/components/AppScreens";
 import { HomeProjects } from "@/components/participate/LiveProjects";
+import { HomeEvents, HomeNews } from "@/components/content/LiveContent";
 import { PeopleMosaic } from "@/components/PeopleMosaic";
 import { peoplePhotos } from "@/data/photos";
 import { LiveBlock } from "@/components/home/LiveBlock";
@@ -235,6 +238,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
+      {/* 9 — Events: shown only when the team has published upcoming events */}
+      <HomeEvents locale={locale} title={t.events.title} allLabel={t.events.all} />
+
       {/* 12 — Become a Leader */}
       <section className="section band-green" aria-labelledby="lead-h">
         <div className="container">
@@ -310,6 +316,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </div>
         </div>
       </section>
+
+      {/* 17 — News: shown only when articles are published */}
+      <HomeNews locale={locale} title={t.news.title} allLabel={t.news.all} />
 
       {/* 19 — Get the App */}
       <section className="section app-sec" aria-labelledby="app-h">

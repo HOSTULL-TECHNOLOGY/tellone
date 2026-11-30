@@ -19,7 +19,7 @@ export function PendingDashboard({ role, section }: { role: RoleKey; section: st
         current && current.slug !== "overview" ? (
           <Panel title={current.label}>
             <Notice tone="info" title="Coming soon">
-              This part of the {r.label} dashboard is being connected to the TBH One platform. Nothing is shown until it works with real records.
+              Not available yet. This section opens once it is connected to live data; until then it shows nothing rather than sample figures.
             </Notice>
           </Panel>
         ) : (
@@ -50,7 +50,7 @@ export function SectionComingSoon({ title, role }: { title: string; role: RoleKe
   return (
     <Panel title={title}>
       <Notice tone="info" title="Coming soon">
-        This part of the {roleByKey(role)?.label ?? ""} dashboard is being connected to the TBH One platform. Nothing is shown until it works with real records.
+        Not available yet. This section opens once it is connected to live data; until then it shows nothing rather than sample figures.
       </Notice>
     </Panel>
   );

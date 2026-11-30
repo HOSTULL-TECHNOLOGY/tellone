@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ContentController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\OtpController;
+use App\Http\Controllers\Api\Admin\ContentAdminController;
 use App\Http\Controllers\Api\Admin\ProjectsAdminController;
 use App\Http\Controllers\Api\Admin\RolesAdminController;
 use App\Http\Controllers\Api\ProjectsController;
@@ -35,6 +37,11 @@ Route::prefix('v1')->group(function () {
     Route::get('projects', [ProjectsController::class, 'index']);
     Route::get('projects/{slug}', [ProjectsController::class, 'show']);
     Route::get('transparency/summary', [ProjectsController::class, 'transparency']);
+    // Public news and events (published only)
+    Route::get('articles', [ContentController::class, 'articles']);
+    Route::get('articles/{slug}', [ContentController::class, 'showArticle']);
+    Route::get('events', [ContentController::class, 'events']);
+    Route::get('events/{slug}', [ContentController::class, 'showEvent']);
 
     // Staff areas: role + second sign-in step checked by middleware('role:...')
     Route::middleware(['auth:sanctum', 'throttle:member'])->group(function () {
@@ -51,6 +58,18 @@ Route::prefix('v1')->group(function () {
             Route::patch('admin/projects/{id}', [ProjectsAdminController::class, 'update']);
             Route::post('admin/projects/{id}/status', [ProjectsAdminController::class, 'setStatus']);
             Route::post('admin/projects/{id}/updates', [ProjectsAdminController::class, 'addUpdate']);
+            // Content & media
+            Route::get('admin/articles', [ContentAdminController::class, 'articles']);
+            Route::post('admin/articles', [ContentAdminController::class, 'storeArticle']);
+            Route::post('admin/articles/import-starter', [ContentAdminController::class, 'importStarter']);
+            Route::get('admin/articles/{id}', [ContentAdminController::class, 'article'])->whereNumber('id');
+            Route::patch('admin/articles/{id}', [ContentAdminController::class, 'updateArticle'])->whereNumber('id');
+            Route::post('admin/articles/{id}/status', [ContentAdminController::class, 'articleStatus'])->whereNumber('id');
+            Route::get('admin/events', [ContentAdminController::class, 'events']);
+            Route::post('admin/events', [ContentAdminController::class, 'storeEvent']);
+            Route::get('admin/events/{id}', [ContentAdminController::class, 'event'])->whereNumber('id');
+            Route::patch('admin/events/{id}', [ContentAdminController::class, 'updateEvent'])->whereNumber('id');
+            Route::post('admin/events/{id}/status', [ContentAdminController::class, 'eventStatus'])->whereNumber('id');
         });
         Route::middleware('role:safeguarding')->prefix('safeguarding')->group(function () {
             Route::get('incidents', [SafeguardingController::class, 'index']);
@@ -110,8 +129,8 @@ Route::prefix('v1')->group(function () {
         Route::any('giveaways/{any?}', [PublicController::class, 'notImplemented'])->where('any', '.*');
         Route::any('coupons/{any?}', [PublicController::class, 'notImplemented'])->where('any', '.*');
     });
-    // Not built yet (later batches): roles above Member, shop, projects, payouts, events, leaders.
-    foreach (['shop', 'payouts', 'tasks', 'events', 'leaders'] as $area) {
+    // Not built yet (later batches): shop, payouts, tasks, leaders.
+    foreach (['shop', 'payouts', 'tasks', 'leaders'] as $area) {
         Route::any($area.'/{any?}', [PublicController::class, 'notImplemented'])->where('any', '.*');
     }
 });
