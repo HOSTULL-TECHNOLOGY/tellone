@@ -1,0 +1,3 @@
+/** Number of electoral wards per state (from src/data/wards.ts, INEC's list). Small enough for any page. */
+export const WARDS_TOTAL = 8809;
+export const WARD_COUNTS: Record<string, number> = {"abia":184,"adamawa":226,"akwa-ibom":329,"anambra":326,"bauchi":212,"bayelsa":105,"benue":276,"borno":312,"cross-river":193,"delta":270,"ebonyi":171,"edo":192,"ekiti":177,"enugu":260,"fct":62,"gombe":114,"imo":305,"jigawa":287,"kaduna":255,"kano":484,"katsina":361,"kebbi":225,"kogi":239,"kwara":193,"lagos":245,"nasarawa":147,"niger":274,"ogun":236,"ondo":203,"osun":332,"oyo":351,"plateau":207,"rivers":319,"sokoto":244,"taraba":168,"yobe":178,"zamfara":147};

@@ -25,6 +25,9 @@ import { HomeEvents, HomeNews } from "@/components/content/LiveContent";
 import { PeopleMosaic } from "@/components/PeopleMosaic";
 import { peoplePhotos } from "@/data/photos";
 import { LiveBlock } from "@/components/home/LiveBlock";
+import { ReachExplorer } from "@/components/home/ReachExplorer";
+import { states } from "@/data/states";
+import { WARD_COUNTS, WARDS_TOTAL } from "@/data/ward-counts";
 import { StoreBadges } from "@/components/ui/StoreBadges";
 import { JsonLd, organizationLd, websiteLd } from "@/lib/seo";
 
@@ -67,6 +70,22 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
       {/* 1 — Hero */}
       <Hero t={t} locale={locale} joinHref={L("/join")} fundHref={L("/projects")} frameworkHref={L("/framework")} candidatesHref={L("/candidates")} />
+
+      {/* 1b — Ward leaders: find your ward (INEC's list; no leader counts until they are live) */}
+      <section className="cw-homeband band-red" aria-labelledby="cw-band-h">
+        <div className="container cw-homeband-row">
+          <div>
+            <p className="cw-eyebrow cw-eyebrow-inv">Ward leaders: applications open soon</p>
+            <h2 id="cw-band-h">{WARDS_TOTAL.toLocaleString("en-NG")} wards. One leader each. Find yours.</h2>
+            <p>Most people know their street and market, not their ward. Find yours in 30 seconds, then join free so you are ready to apply when ward leader applications open.</p>
+          </div>
+          <div className="cw-homeband-ctas">
+            <Link href={L("/careers/ward-leaders#find-your-ward")} className="btn btn-lg cw-btn-primary">
+              Find your ward
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* 2 — Theme song: the sticky player under the header on every page (components/chrome/StickyPlayer) */}
 
@@ -191,6 +210,22 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <div className="container">
           <Head id="live-h" title={t.live.title} />
           <LiveBlock t={t} joinHref={L("/join")} transparencyHref={L("/transparency")} wardsHref={L("/careers/ward-leaders#find-your-ward")} />
+        </div>
+      </section>
+
+      {/* 6b — Nigeria, state by state (reference facts only) */}
+      <section className="section reach-sec" aria-labelledby="reach-h">
+        <div className="container">
+          <div className="reach-head">
+            <h2 id="reach-h">
+              36 states, the FCT, 774 LGAs and {WARDS_TOTAL.toLocaleString("en-NG")} wards. <em>One movement.</em>
+            </h2>
+            <p>TBH One is organised ward by ward across Nigeria. Click a state to see it, then find your ward.</p>
+          </div>
+          <ReachExplorer stateHref={Object.fromEntries(states.map((st) => [st.slug, L(`/states/${st.slug}`)]))} wardCounts={WARD_COUNTS} findHref={L("/careers/ward-leaders#find-your-ward")} />
+          <p className="reach-credit">
+            Map: <a href="https://github.com/VictorCazanave/svg-maps" rel="noopener">svg-maps</a> after <a href="https://mapsvg.com/maps/nigeria" rel="noopener">MapSVG</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a>.
+          </p>
         </div>
       </section>
 
