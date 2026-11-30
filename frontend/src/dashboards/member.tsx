@@ -11,6 +11,7 @@ import { EmptyState, Notice } from "@/components/ui/Page";
 import { DataTable } from "@/components/ui/DataTable";
 import { EmailNotice, ProfileAndPrivacy } from "@/components/member/Profile";
 import { RoleApplications } from "@/components/member/RoleApplications";
+import { TellOneLog } from "@/components/member/TellOneLog";
 import { memberRef, type AccountUser } from "@/lib/auth";
 import { api, errorMessage } from "@/lib/api";
 import { roleByKey } from "@/data/roles";
@@ -59,7 +60,7 @@ function MemberScreens({ section, user }: { section: string; user: AccountUser }
     case "projects":
       return <ComingSoon title="My funded projects" text="When online project funding opens, every contribution you make will be listed here with its receipt and how the money was spent." />;
     case "tell-one":
-      return <ComingSoon title="Tell One log" text="A simple log of the relatives and friends you have talked to is on its way. Until then, keep the conversations going." />;
+      return <TellOneLog />;
     case "groups":
       return <ComingSoon title="Groups" text="Volunteer and support groups near you will be listed here once groups open on the platform." />;
     default:
