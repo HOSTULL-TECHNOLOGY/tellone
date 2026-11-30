@@ -1,6 +1,7 @@
 /**
- * TBH One Careers: Ward Leaders (Wave 1). Page copy is taken word for word from the updated "Career Page content" (publish-ready copy,
- * in page order), which follows "TBH One — Careers Landing Page: Ward Leaders (Wave 1)" (23 Oct 2026). Figures marked "sample" are demo data (DEMO_MODE).
+ * TBH One Careers: Ward Leaders. Page copy follows the "Career Page content" (publish-ready copy, in page order) and
+ * "TBH One — Careers Landing Page: Ward Leaders (Wave 1)" (23 Oct 2026). The wave's original dates (opens 9 Nov, closes
+ * 30 Nov 2026) passed before applications opened on this platform, so no page shows them; applications "open soon".
  * Requirements CAR-1 to CAR-36 are listed in docs/Careers_Ward_Leaders.md.
  */
 import { site } from "@/config/site";
@@ -43,11 +44,11 @@ export const stickyStrip = (open: number) => `8,809 wards. One leader each. ${op
 export const contactLine = { tollFree: `Toll-free ${site.contact.tollFree} (24 hours)`, whatsapp: `Call or WhatsApp ${site.contact.whatsappDisplay}`, email: site.contact.email ?? "" };
 
 export const hero = {
-  eyebrow: "TBH One Careers · Wave 1 · 8,809 wards · Applications open",
+  eyebrow: "TBH One Careers · Ward leaders · 8,809 wards · Applications open soon",
   h1: headlines.a,
   sub: "Your community already looks to you. Now lead it for a movement that says one thing and means it: we will not steal your money.",
   intro:
-    "TBH One is recruiting one ward leader for each of Nigeria's 8,809 electoral wards. You will coordinate street leaders, host village meetings, run community projects and keep your ward safe — and you will be paid fees for the work you deliver, straight to your bank or mobile-money account. It is free to join, we train you, and you start from Monday 16 November.",
+    "TBH One is recruiting one ward leader for each of Nigeria's 8,809 electoral wards. You will coordinate street leaders, host village meetings, run community projects and keep your ward safe — and you will be paid fees for the work you deliver, straight to your bank or mobile-money account. It is free to join and we train you. Applications open soon on the TBH One member platform: join free now so you are ready.",
   reasons: [
     ["Free", "no cost to register, apply, train or get your ID"],
     ["Paid", "fees for every meeting, project and task, paid within 24 hours of approval"],
@@ -56,7 +57,7 @@ export const hero = {
   ] as [string, string][],
   primary: "Register Free and Apply",
   secondary: "I'm Already a Member — Apply",
-  closes: "Applications close Monday 30 November or when every ward is filled",
+  closes: "The closing date is announced when applications open",
   finder: "Not sure which ward you live in? Most people aren't. Find it in 30 seconds:",
   trust: "TBH One will never ask you to pay for a role, a uniform, training or an ID.",
 };
@@ -205,8 +206,8 @@ export const vision = {
   ] as [string, number][],
   chooseRules: [
     "If only one person applies for a ward, they are approved as soon as the state team has verified them on a short call (ID, endorser and payment details).",
-    "If more than one person applies, we compare scores after 7 days from the first application, or at the close of wave 1. The highest score gets the place; ties go to the earliest verified application.",
-    "Everyone else is offered the waiting list for a second-leader place in wave 2, and a street leader place from 23 November.",
+    "If more than one person applies, we compare scores after 7 days from the first application, or when applications close. The highest score gets the place; ties go to the earliest verified application.",
+    "Everyone else is offered the waiting list for a second-leader place, and can apply to be a street leader from their member dashboard.",
     "Vision Points can help you but never decide alone: they are one fifth of the score. They don’t guarantee a place.",
     "The state team reviews every decision, and anyone can ask for a review through Support & Complaints.",
   ],
@@ -396,21 +397,21 @@ export const findWard = {
   sample: "Your ward: Ungwan Rimi, Kaduna North LGA, Kaduna State. This ward covers Ungwan Rimi, Ungwan Sarki and Kawo Road.",
   sampleOpen: "Good news — this ward has no leader yet.",
   sampleButton: "Register Free and Apply for Ungwan Rimi Ward",
-  taken: "This ward already has a leader. Join the waiting list for a second-leader place, or become a street leader from 23 November.",
+  taken: "This ward already has a leader. Join the waiting list for a second-leader place, or apply to be a street leader from your member dashboard.",
   note: "Your ward here is where you live, not where you vote. We never ask for your PVC or polling unit.",
 };
 
 /** 11. Places by region */
 export const regionsPage = {
   h2: "8,809 wards. One leader each. See where places are open.",
-  intro: "Wave 1 has one place for every ward, 8,809 in all. Here is where places are filled and where they are still open (sample figures, refreshed every 60 seconds on the live page).",
+  intro: "There is one ward leader place for every ward, 8,809 in all, across all 36 states and the FCT.",
   decidedTitle: "How places are decided",
   decided: [
     "If only one person applies for your ward, you are approved as soon as the state team has verified you on a short call (ID, endorser and payment details).",
-    "If more than one person applies, we compare scores after 7 days from the first application, or at the close of wave 1. The highest score gets the place.",
-    "If your ward goes to someone else, you join the waiting list for a second-leader place in wave 2, and you are first in line for street leader recruitment from Monday 23 November.",
+    "If more than one person applies, we compare scores after 7 days from the first application, or when applications close. The highest score gets the place.",
+    "If your ward goes to someone else, you join the waiting list for a second-leader place, and you can apply to be a street leader from your member dashboard.",
   ],
-  note: "Regional figures are scaled to the national total of 8,809 wards and confirmed against INEC's ward list before launch.",
+  note: "The ward list is INEC's: 8,809 electoral wards in 774 LGAs. Use the ward finder to see yours.",
 };
 export const regionsNote = regionsPage.note;
 
@@ -483,7 +484,7 @@ export const faq: { q: string; a: string }[] = [
   { q: "When do I get paid?", a: "Within 24 hours of your state team approving your claim, to your bank or mobile-money account." },
   { q: "Who endorses me?", a: "A recognised local figure, such as a traditional ruler or village head, religious leader, association chairperson or NDC ward officer. You don't name them in the application: if you are selected, the state team asks for their details on your verification call. If you don't have one, apply anyway and the state team will help you connect." },
   { q: "I don't know my ward. What do I do?", a: `Use the ward finder at the top of the page, or send your location pin to ${site.contact.whatsappDisplay} on WhatsApp.` },
-  { q: "What if my ward already has a leader?", a: "Join the waiting list for a second-leader place in wave 2, or become a street leader when recruitment opens on 23 November." },
+  { q: "What if my ward already has a leader?", a: "Join the waiting list for a second-leader place, or apply to be a street leader from your member dashboard." },
   { q: "I want to be a street leader. When can I apply?", a: "Now. Join TBH One free, then apply for the street leader role from your member dashboard." },
   { q: "Do I have to follow you on social media?", a: "No. It is optional. You can still reach 80 out of 100 Vision Points without any social media." },
   { q: "How much time will it take?", a: "You choose 2 or 4 hours a day when you apply, and you set your own schedule around work, study or family." },
@@ -495,13 +496,13 @@ export const faq: { q: string; a: string }[] = [
 /** 17. Final call to action */
 export const finalCta = {
   h2: "Your ward is waiting. Be the one who leads it.",
-  copy: (open: number) => `${open.toLocaleString("en-NG")} wards still need a leader. Register free, apply in about fifteen minutes, and start leading from Monday 16 November.`,
+  copy: (open: number) => `${open.toLocaleString("en-NG")} wards still need a leader. Register free, apply in about fifteen minutes, and be ready when applications open.`,
   primary: "Register Free and Apply",
   secondary: `Talk to Us on WhatsApp (${site.contact.whatsappDisplay})`,
   call: `Call Toll-Free ${site.contact.tollFree}`,
   shareTitle: "Share this page",
   share: "Know someone respected in their ward? Send them this page.",
-  shareMessage: `TBH One is recruiting a leader for every ward in Nigeria. It's free to apply and you earn fees for the work. Check if your ward is taken: ${site.domain}/careers`,
+  shareMessage: `TBH One is recruiting a leader for every ward in Nigeria. It's free to apply and you earn fees for the work. Find your ward: ${site.domain}/careers/ward-leaders`,
 };
 
 /** Other roles on the Careers hub: every role starts with free member registration. */
@@ -523,7 +524,7 @@ export const microcopy = {
   nextSteps: ["The state team reviews your application", "They verify you on a short call (ID, endorser and payment details)", "You start your training", "You receive your leader ID"],
   exitIntent: { text: "Before you go: your ward may still be open. Check it in 30 seconds.", yes: "Check My Ward", no: "No thanks" },
   regionFull: "Places in your region are full. Join the waiting list and be first in line for the next wave.",
-  closed: "Wave 1 is closed. Join the waiting list for wave 2, or become a street leader from 23 November.",
+  closed: "Applications are closed. Join the waiting list, or apply to be a street leader from your member dashboard.",
 };
 
 /** Places by region exactly as in the document (wave 1: one per ward). Filled figures are the sample. */
@@ -567,7 +568,7 @@ export const messages = {
   endorser: "{full} has named you to endorse his application as TBH One ward leader for {ward}. Reply YES to confirm you know him, or NO. TBH One never asks for money.",
   approved: "Great news, {name}! You’re approved. Start your 2-hour ward leader training: tbhone.com/training/leader",
   trained: "Training done! Your leader ID is ready. Download it in the app and start recruiting street leaders.",
-  taken: "Your ward already has a leader. You’re on the waiting list for a second-leader place, and first in line for street leader recruitment from 23 November.",
+  taken: "Your ward already has a leader. You’re on the waiting list for a second-leader place, and you can apply to be a street leader from your member dashboard.",
   notVerified: `We couldn’t verify your ID or endorsement. Please check your details and reapply, or call ${site.contact.tollFree}.`,
   finderNotRegistered: "Your ward {ward} still needs a leader. Register free and apply: tbhone.com/careers. Reply STOP to opt out.",
   moved: "{name}, we’ve moved your application to Kawo ward, where you live. You don’t need to do anything. We’ll update you soon.",
@@ -583,12 +584,12 @@ export const messages = {
 export const edges = {
   under18: "Ward leader places are for people aged 18 and over. You can still join TBH One as a member when you turn 18.",
   abroad: "Ward leader places are for people living in Nigeria. Join your country’s diaspora chapter instead.",
-  taken: "This ward already has a leader. Join the waiting list for a second-leader place in wave 2.",
+  taken: "This ward already has a leader. Join the waiting list for a second-leader place.",
   notFound: "We couldn’t find that ward. Check the spelling or pick from the list.",
   nameMismatch: "The account name must match your ID. Check it or use a mobile-money number in your name.",
   endorserNo: "Your endorser hasn’t confirmed. Name another local figure, or ask your state team to help.",
   duplicate: (ref: string) => `You’ve already applied. Your application ${ref} is with the state team for review.`,
-  closed: "Wave 1 is closed. Join the waiting list for wave 2, or become a street leader from 23 November.",
+  closed: "Applications are closed. Join the waiting list, or apply to be a street leader from your member dashboard.",
   regionFull: "Places in your region are full. Join the waiting list and be first in line for the next wave.",
 };
 
