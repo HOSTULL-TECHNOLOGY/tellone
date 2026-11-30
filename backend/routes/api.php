@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ContentController;
 use App\Http\Controllers\Api\MeController;
+use App\Http\Controllers\Api\MyContributionsController;
 use App\Http\Controllers\Api\OtpController;
 use App\Http\Controllers\Api\Admin\ContentAdminController;
 use App\Http\Controllers\Api\Admin\ProjectsAdminController;
@@ -122,6 +123,7 @@ Route::prefix('v1')->group(function () {
         Route::get('role-applications', [RoleApplicationController::class, 'mine']);
         Route::post('role-applications', [RoleApplicationController::class, 'store']);
         Route::post('role-applications/{id}/withdraw', [RoleApplicationController::class, 'withdraw']);
+        Route::get('contributions', [MyContributionsController::class, 'index']);
         Route::get('tell-one', [TellOneController::class, 'index']);
         Route::post('tell-one', [TellOneController::class, 'store']);
         Route::delete('tell-one/{id}', [TellOneController::class, 'destroy'])->whereNumber('id');

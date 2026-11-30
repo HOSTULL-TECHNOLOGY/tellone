@@ -12,6 +12,7 @@ import { DataTable } from "@/components/ui/DataTable";
 import { EmailNotice, ProfileAndPrivacy } from "@/components/member/Profile";
 import { RoleApplications } from "@/components/member/RoleApplications";
 import { TellOneLog } from "@/components/member/TellOneLog";
+import { EventsNearMe, MyFundedProjects } from "@/components/member/MyProjectsAndEvents";
 import { memberRef, type AccountUser } from "@/lib/auth";
 import { api, errorMessage } from "@/lib/api";
 import { roleByKey } from "@/data/roles";
@@ -56,9 +57,9 @@ function MemberScreens({ section, user }: { section: string; user: AccountUser }
     case "benefits":
       return <ComingSoon title="Benefits" text="Training, job and business opportunities for members will be listed here as they are confirmed." />;
     case "events":
-      return <ComingSoon title="Events near me" text="Events and village meetings in your area will be listed here, with reminders, once the events calendar goes live." />;
+      return <EventsNearMe user={user} />;
     case "projects":
-      return <ComingSoon title="My funded projects" text="When online project funding opens, every contribution you make will be listed here with its receipt and how the money was spent." />;
+      return <MyFundedProjects />;
     case "tell-one":
       return <TellOneLog />;
     case "groups":

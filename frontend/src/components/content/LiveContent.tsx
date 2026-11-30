@@ -177,7 +177,7 @@ export function ArticleDetail({ locale }: { locale: Locale }) {
 
 /* ---------------------------------------------------------------------------------------------------- events */
 
-function EventRows({ locale, list }: { locale: Locale; list: EventItem[] }) {
+export function EventRows({ locale, list }: { locale: Locale; list: EventItem[] }) {
   return (
     <ul className="evl" role="list">
       {list.map((e) => (

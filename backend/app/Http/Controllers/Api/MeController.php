@@ -174,6 +174,7 @@ class MeController
         ];
         // Optional areas: each is included only once its table exists, so a missing table never breaks the export.
         $payload['tell_one_log'] = TellOneController::export($user->id);
+        $payload['contributions'] = MyContributionsController::rows($user);
         if (Installed::has('role_applications')) {
             $payload['role_applications'] = DB::table('role_applications')->where('user_id', $user->id)->orderBy('id')
                 ->get(['role', 'scope_label', 'motivation', 'experience', 'status', 'review_note', 'conduct_accepted_at', 'vetting_consent_at', 'reviewed_at', 'created_at']);
