@@ -24,6 +24,9 @@ return [
         'shop-ops' => ['label' => 'Shop Operations', 'two_factor' => true, 'scope' => null, 'apply' => false],
         'delivery' => ['label' => 'Delivery Partner', 'two_factor' => true, 'scope' => null, 'apply' => false],
     ],
+    // Roles anyone can check on the Verify page by member ID (field roles people meet in person). Staff roles such as
+    // finance, safeguarding or DPO are not listed, so member IDs cannot be used to map the staff.
+    'publicly_verifiable' => ['street-leader', 'ward-leader', 'state-coordinator', 'country-coordinator'],
     // State coordinators may decide applications for these roles inside their own state.
     'state_can_decide' => ['street-leader', 'ward-leader'],
 ];
