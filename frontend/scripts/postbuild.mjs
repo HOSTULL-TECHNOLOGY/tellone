@@ -166,6 +166,8 @@ check("version.txt names the commit", fileSet.has("version.txt") && read("versio
 const home = read("index.htm");
 check("home canonical link is the live address", home.includes(`rel="canonical" href="${SITE}"`) || home.includes(`rel="canonical" href="${SITE}/"`));
 check("no localhost addresses in the home page", !home.includes("localhost:3000"));
+const gsv = home.search(/<meta name="google-site-verification" content="[^"]+"/);
+check("Google Search Console verification tag in the home page <head>", gsv >= 0 && gsv < home.indexOf("</head>"));
 const htm = files.filter((f) => f.endsWith(".htm"));
 check("at least 4,000 pages", htm.length >= 4000, `${htm.length} pages`);
 // Visible markup only: translation strings inside the page data scripts are not shown.

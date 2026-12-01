@@ -47,6 +47,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     manifest: "/manifest.webmanifest",
     openGraph: { siteName: "TBH One", type: "website", locale: localeMeta[lang].hreflang },
     twitter: { card: "summary_large_image" },
+    // Google Search Console: <meta name="google-site-verification"> in the <head> of every page, the home page included
+    verification: { google: site.googleSiteVerification },
     // Draft translations stay out of the index until translators approve them (Plan C9).
     robots: lang === "en" ? undefined : { index: false, follow: true },
   };
