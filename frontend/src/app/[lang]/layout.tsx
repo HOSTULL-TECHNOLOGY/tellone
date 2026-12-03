@@ -17,6 +17,7 @@ import { Footer } from "@/components/chrome/Footer";
 import { QuickActions } from "@/components/chrome/QuickActions";
 import { SupportLauncher } from "@/components/chrome/SupportLauncher";
 import { CookieBanner } from "@/components/chrome/CookieBanner";
+import { Clarity } from "@/components/chrome/Clarity";
 import { DraftNotice } from "@/components/chrome/DraftNotice";
 import { Toaster } from "@/components/ui/Toast";
 import { FileModeShim } from "@/components/FileModeShim";
@@ -90,6 +91,8 @@ export default async function LangLayout({ children, params }: { children: React
         <QuickActions locale={locale} t={t} />
         <SupportLauncher t={t.support} locale={locale} contactHref={L("/contact")} verifyHref={L("/verify")} />
         <CookieBanner t={t.cookies} policyHref={L("/cookies")} />
+        {/* Microsoft Clarity: public pages only, after analytics consent (never on staff dashboards) */}
+        <Clarity />
         <Toaster />
         <Motion />
         <RegisterPrompt joinHref={L("/join")} />

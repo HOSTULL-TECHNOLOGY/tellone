@@ -374,7 +374,7 @@ const en = {
     necessary: "Necessary",
     necessaryText: "Sign-in, cart, language, theme and security. Always on.",
     analytics: "Analytics",
-    analyticsText: "Anonymous visit statistics to improve pages.",
+    analyticsText: "Visit statistics, heatmaps and session replays by Microsoft Clarity, to see which pages work and fix problems. Forms and personal details are hidden from replays.",
     marketing: "Marketing",
     marketingText: "Measuring campaign adverts on other sites.",
     settings: "Cookie settings",

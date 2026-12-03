@@ -166,6 +166,7 @@ check("version.txt names the commit", fileSet.has("version.txt") && read("versio
 const home = read("index.htm");
 check("home canonical link is the live address", home.includes(`rel="canonical" href="${SITE}"`) || home.includes(`rel="canonical" href="${SITE}/"`));
 check("no localhost addresses in the home page", !home.includes("localhost:3000"));
+check("Microsoft Clarity is not in the static page (it loads only after analytics consent)", !home.includes("clarity.ms/tag"));
 const gsv = home.search(/<meta name="google-site-verification" content="[^"]+"/);
 check("Google Search Console verification tag in the home page <head>", gsv >= 0 && gsv < home.indexOf("</head>"));
 const htm = files.filter((f) => f.endsWith(".htm"));
