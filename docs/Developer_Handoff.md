@@ -57,7 +57,7 @@ This is a **frontend prototype**. Every page, form and dashboard works in the br
 
 **Analytics and SEO feeds**
 - Core Web Vitals, search and AI-answer visibility feeds for the National dashboard.
-- Analytics that load only after cookie consent. The consent banner already stores the choice in `tbh-consent`.
+- Microsoft Clarity is implemented on public pages and loads only after versioned analytics consent in `tbh-consent`. Forms, signed-in identity and personal routes are masked; authenticated dashboards use a separate layout and never load Clarity. In Clarity's Settings > Setup, keep cookies off by default so Consent Mode waits for the site's `consentv2` signal.
 
 ## 3. Content the client must supply or sign off
 

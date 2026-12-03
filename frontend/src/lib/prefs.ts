@@ -23,7 +23,7 @@ export const PREF = {
   songPausedUntil: "tbh-song-paused-until", // epoch ms
   songLang: "tbh-song-lang",
   songAutoplay: "tbh-song-autoplay", // "on" | "off"; unset = on (off in Data Saver)
-  consent: "tbh-consent", // JSON {necessary, analytics, marketing, at}
+  consent: "tbh-consent", // versioned JSON {necessary, analytics, marketing, at, v}
   cart: "tbh-cart", // JSON CartLine[]
 } as const;
 

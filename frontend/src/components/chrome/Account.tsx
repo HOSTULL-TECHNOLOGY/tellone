@@ -27,16 +27,16 @@ export function AccountMenu({ loginHref, loginLabel }: { loginHref: string; logi
       align="end"
       button={
         <>
-          <span className="acct-avatar" aria-hidden>
+          <span className="acct-avatar" aria-hidden data-private>
             {user.firstName[0]}
             {user.lastName[0]}
           </span>
-          <span className="acct-name">{user.firstName}</span>
+          <span className="acct-name" data-private>{user.firstName}</span>
         </>
       }
     >
       {(close) => (
-        <div className="acct-panel">
+        <div className="acct-panel" data-private>
           <p className="acct-who">
             <strong>
               {user.firstName} {user.lastName}

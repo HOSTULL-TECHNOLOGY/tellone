@@ -6,12 +6,15 @@ import { Cookie } from "lucide-react";
 import { PREF, readPref, writePref } from "@/lib/prefs";
 import type { Dict } from "@/i18n";
 
-export type Consent = { necessary: true; analytics: boolean; marketing: boolean; at: string };
+export type Consent = { necessary: true; analytics: boolean; marketing: boolean; at: string; v?: number };
+/** Raised whenever what a choice covers changes (2: analytics names Microsoft Clarity), so visitors are asked again. */
+export const CONSENT_VERSION = 2;
 const OPEN_EVENT = "tbh:cookie-settings";
 
 export function readConsent(): Consent | null {
   try {
-    return JSON.parse(readPref(PREF.consent) ?? "null");
+    const c = JSON.parse(readPref(PREF.consent) ?? "null") as Consent | null;
+    return c && c.v === CONSENT_VERSION ? c : null;
   } catch {
     return null;
   }
@@ -62,7 +65,7 @@ export function CookieBanner({ t, policyHref }: { t: Dict["cookies"]; policyHref
   }, [visible]);
 
   const save = (a: boolean, m: boolean) => {
-    const c: Consent = { necessary: true, analytics: a, marketing: m, at: new Date().toISOString() };
+    const c: Consent = { necessary: true, analytics: a, marketing: m, at: new Date().toISOString(), v: CONSENT_VERSION };
     writePref(PREF.consent, JSON.stringify(c));
     window.dispatchEvent(new CustomEvent("tbh:consent", { detail: c }));
     setVisible(false);
