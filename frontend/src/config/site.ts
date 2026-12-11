@@ -24,6 +24,9 @@ export const site = {
   googleSiteVerification: "fQl4ZftCoRmdx9rbOsrJ4m53k76D5E0JN2SiobeRE-4",
   // Microsoft Clarity project (heatmaps and session replays). Loads only after analytics consent; see components/chrome/Clarity.tsx
   clarityProjectId: "zmd385696j" as string | null,
+  /** Google Tag Manager container (the "Google tag"), first in the <head> of every public page. Tags inside it follow
+   * Google Consent Mode: analytics and advertising storage stay denied until the visitor accepts them. */
+  googleTagManagerId: "GTM-WWPC9SX8" as string | null,
   // Official channels. WhatsApp, toll-free line and social handles from the Careers Landing Page: Ward Leaders
   // (Wave 1) document; the digital lead registers each handle before launch (CAR-36). Email confirmed by the client on 28 Nov 2026; earlier wording from the updated Careers
   // page copy; the postal address stays pending.

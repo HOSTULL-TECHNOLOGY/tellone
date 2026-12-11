@@ -18,6 +18,8 @@ import { QuickActions } from "@/components/chrome/QuickActions";
 import { SupportLauncher } from "@/components/chrome/SupportLauncher";
 import { CookieBanner } from "@/components/chrome/CookieBanner";
 import { Clarity } from "@/components/chrome/Clarity";
+import { GoogleTagConsent } from "@/components/chrome/GoogleTagConsent";
+import { CONSENT_VERSION } from "@/config/consent";
 import { DraftNotice } from "@/components/chrome/DraftNotice";
 import { Toaster } from "@/components/ui/Toast";
 import { FileModeShim } from "@/components/FileModeShim";
@@ -55,6 +57,20 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   };
 }
 
+/**
+ * The Google tag supplied for the container, in the order Google requires: the dataLayer and gtag() lines, then the
+ * Consent Mode defaults (denied until the visitor accepts, or their saved choice), then the container script itself.
+ * The container is added from this one script, so the defaults are always set before it runs.
+ */
+const googleTag = (id: string) => `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+(function(){var c=null;try{c=JSON.parse(localStorage.getItem('tbh-consent')||'null');}catch(e){}
+if(!c||c.v!==${CONSENT_VERSION})c={};
+var a=c.analytics===true?'granted':'denied',m=c.marketing===true?'granted':'denied';
+gtag('consent','default',{analytics_storage:a,ad_storage:m,ad_user_data:m,ad_personalization:m,wait_for_update:500});})();
+gtag('js', new Date());
+(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id=${id}';document.head.appendChild(s);})();`;
+
 export default async function LangLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -65,6 +81,8 @@ export default async function LangLayout({ children, params }: { children: React
   return (
     <html lang={localeMeta[locale].htmlLang} suppressHydrationWarning>
       <head>
+        {/* Google tag (Google Tag Manager), the first thing in <head>. Left out of the offline review preview. */}
+        {site.googleTagManagerId && process.env.NEXT_PUBLIC_STATIC_FILE !== "1" && <script dangerouslySetInnerHTML={{ __html: googleTag(site.googleTagManagerId) }} />}
         <FileModeShim />
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         {process.env.NEXT_PUBLIC_STATIC_FILE !== "1" && (
@@ -93,6 +111,8 @@ export default async function LangLayout({ children, params }: { children: React
         <CookieBanner t={t.cookies} policyHref={L("/cookies")} />
         {/* Microsoft Clarity: public pages only, after analytics consent (never on staff dashboards) */}
         <Clarity />
+        {/* Google tag: passes the visitor's cookie choices to Google Consent Mode when they change */}
+        <GoogleTagConsent />
         <Toaster />
         <Motion />
         <RegisterPrompt joinHref={L("/join")} />

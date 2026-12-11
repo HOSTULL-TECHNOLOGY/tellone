@@ -7,8 +7,8 @@ import { PREF, readPref, writePref } from "@/lib/prefs";
 import type { Dict } from "@/i18n";
 
 export type Consent = { necessary: true; analytics: boolean; marketing: boolean; at: string; v?: number };
-/** Raised whenever what a choice covers changes (2: analytics names Microsoft Clarity), so visitors are asked again. */
-export const CONSENT_VERSION = 2;
+import { CONSENT_VERSION } from "@/config/consent";
+export { CONSENT_VERSION };
 const OPEN_EVENT = "tbh:cookie-settings";
 
 export function readConsent(): Consent | null {

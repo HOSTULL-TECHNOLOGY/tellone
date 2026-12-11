@@ -374,9 +374,9 @@ const en = {
     necessary: "Necessary",
     necessaryText: "Sign-in, cart, language, theme and security. Always on.",
     analytics: "Analytics",
-    analyticsText: "Visit statistics, heatmaps and session replays by Microsoft Clarity, to see which pages work and fix problems. Forms and personal details are hidden from replays.",
+    analyticsText: "Visit statistics, heatmaps and session replays by Microsoft Clarity, and visit statistics through Google Tag Manager, to see which pages work and fix problems. Forms and personal details are hidden from replays.",
     marketing: "Marketing",
-    marketingText: "Measuring campaign adverts on other sites.",
+    marketingText: "Measuring campaign adverts on other sites, including Google advertising cookies through Google Tag Manager.",
     settings: "Cookie settings",
   },
   prefs: {
